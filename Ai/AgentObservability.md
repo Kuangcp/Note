@@ -44,7 +44,7 @@ LangChain 生态最佳搭配， 但是只有商业版本
 - 功能： 提示词管理，监控，评估评测，Playground
 - 架构： TypeScript Next.js， ZK+CK，MinIO，PG，Redis, Langfuse Worker和Web
 
-支撑每天数百万级 Trace 的高并发场景
+支撑每天数百万级 Trace 的高并发场景。 但是需要避免无意义的小trace，例如服务的健康检查ping。浪费磁盘
 
 > [Migrate Langfuse v3 to v4 (self-hosted) - Langfuse](https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations)  
 
