@@ -158,9 +158,10 @@ export GOSUMDB=sum.golang.google.cn
 - ignore	忽略目录匹配 (Go 1.17+)
 - retract	声明废弃版本 (Go 1.16+)
 
-注意依赖项后 有 // indirect 标记的意味着是传递依赖项
-
-当有依赖包更换了路径后，可以此方式统一更换: `gofmt -w -r '"github.com/dgrijalva/jwt-go" -> "github.com/golang-jwt/jwt"' .`
+注意 
+- require 内的 依赖项 末尾 有 // indirect 标记的意味着是传递依赖项
+- 升级某个特定依赖和添加依赖都是 go get xxx@v1.0.5 
+- 当有依赖包更换了路径后，可以此方式统一更换: `gofmt -w -r '"github.com/dgrijalva/jwt-go" -> "github.com/golang-jwt/jwt"' .`
 
 #### Tool 声明 (Go 1.24+)
 
