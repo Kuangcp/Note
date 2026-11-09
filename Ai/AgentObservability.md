@@ -11,13 +11,14 @@ categories:
     - 1.1. [Langsmith](#langsmith)
     - 1.2. [Langfuse](#langfuse)
         - 1.2.1. [Langfuse-评测](#langfuse-评测)
+        - 1.2.2. [部署](#部署)
     - 1.3. [Opik](#opik)
     - 1.4. [Phoenix](#phoenix)
     - 1.5. [Laminar](#laminar)
     - 1.6. [Helicone](#helicone)
     - 1.7. [Coze](#coze)
 
-💠 2026-08-28 21:21:28
+💠 2026-11-09 18:32:39
 ****************************************
 # Agent 观测
 
@@ -53,6 +54,44 @@ Langfuse 已经不仅仅是一个监控（Tracing）平台，它在 LLM 评测�
 - 提示词实时微调与对比（Playground）
 - 离线黄金数据集评测（Datasets）
 - 全自动线上裁判（LLM-as-a-Judge / Scores）
+
+### 部署
+需要配置TTL，避免磁盘占用无意义膨胀，这些清理不会丢Langfuse已trace进ck的数据。
+
+```sql
+-- 1. 清空最大的几个日志表（安全，只是日志）
+TRUNCATE TABLE system.text_log;
+TRUNCATE TABLE system.trace_log;
+TRUNCATE TABLE system.opentelemetry_span_log;
+TRUNCATE TABLE system.query_log;
+TRUNCATE TABLE system.part_log;
+TRUNCATE TABLE system.metric_log;
+TRUNCATE TABLE system.asynchronous_metric_log;
+TRUNCATE TABLE system.processors_profile_log;
+
+-- 建议先执行这些（按你实际存在的表来）
+ALTER TABLE system.text_log MODIFY TTL event_date + INTERVAL 7 DAY DELETE;
+ALTER TABLE system.trace_log MODIFY TTL event_date + INTERVAL 7 DAY DELETE;
+ALTER TABLE system.opentelemetry_span_log MODIFY TTL finish_date + INTERVAL 7 DAY DELETE;
+ALTER TABLE system.processors_profile_log MODIFY TTL event_date + INTERVAL 7 DAY DELETE;
+```
+
+minio 存的是otel上报的原始请求数据，清理的影响就是没法数据恢复，但是ck已经有加工过的数据了
+
+```sh
+mc alias set myminio http://localhost:9000 minio miniosecret
+
+mc ilm rule add myminio/langfuse \
+  --prefix "events/otel/" \
+  --expire-days 90
+
+# 查看桶上已有的生命周期规则
+mc ilm rule ls myminio/langfuse
+
+# 清理已有数据
+mc rm --recursive --force --older-than 90d myminio/langfuse/events/otel/
+
+```
 
 ## Opik
 > [Quickstart | Opik Documentation | Opik Documentation](https://www.comet.com/docs/opik/quickstart/?from=llm&utm_source=opik&utm_medium=github&utm_content=quickstart_link&utm_campaign=opik)  
