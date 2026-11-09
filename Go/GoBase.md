@@ -14,7 +14,13 @@ categories:
         - 1.1.1. [配置](#配置)
         - 1.1.2. [go get](#go-get)
         - 1.1.3. [go.mod](#gomod)
-            - 1.1.3.1. [单个Git仓库发布多个包](#单个git仓库发布多个包)
+            - 1.1.3.1. [Tool 声明 (Go 1.24+)](#tool-声明-go-124)
+            - 1.1.3.2. [Retract 声明废弃版本 (Go 1.16+)](#retract-声明废弃版本-go-116)
+            - 1.1.3.3. [Ignore 忽略目录 (Go 1.17+)](#ignore-忽略目录-go-117)
+            - 1.1.3.4. [Toolchain 声明推荐工具链 (Go 1.21+)](#toolchain-声明推荐工具链-go-121)
+            - 1.1.3.5. [Godebug 设置调试变量 (Go 1.22+)](#godebug-设置调试变量-go-122)
+            - 1.1.3.6. [Indirect 依赖分块 (Go 1.17+)](#indirect-依赖分块-go-117)
+            - 1.1.3.7. [单个Git仓库发布多个包](#单个git仓库发布多个包)
         - 1.1.4. [go.work](#gowork)
         - 1.1.5. [现存问题](#现存问题)
         - 1.1.6. [模板项目初始化](#模板项目初始化)
@@ -56,7 +62,7 @@ categories:
 - 4. [Tips](#tips)
     - 4.1. [通过字符串调用指定函数](#通过字符串调用指定函数)
 
-💠 2026-07-22 14:05:33
+💠 2026-11-09 11:46:04
 ****************************************
 # Go
 
@@ -138,17 +144,198 @@ export GOSUMDB=sum.golang.google.cn
 - module	指定包的名字（路径）
 - require	指定依赖项模块
 - replace	替换依赖项模块
-- exclude	忽略依赖项模块
+- exclude	排除特定依赖版本
+- tool	声明可执行工具依赖 (Go 1.24+)
+- toolchain	声明推荐使用的 Go 工具链 (Go 1.21+)
+- godebug	声明 GODEBUG 环境变量 (Go 1.22+)
+- ignore	忽略目录匹配 (Go 1.17+)
+- retract	声明废弃版本 (Go 1.16+)
 
 注意依赖项后 有 // indirect 标记的意味着是传递依赖项
 
 当有依赖包更换了路径后，可以此方式统一更换: `gofmt -w -r '"github.com/dgrijalva/jwt-go" -> "github.com/golang-jwt/jwt"' .`
 
+#### Tool 声明 (Go 1.24+)
+
+Go 1.24+ 引入了 `tool` 指令，用于管理开发者工具（如 linter、代码生成器等），不再需要在 `tools.go` 文件中用空导入来间接引用。
+
+*添加工具*
+```sh
+go get -tool golang.org/x/tools/cmd/stringer
+go get -tool mvdan.cc/gofumpt@latest
+go get -tool honnef.co/go/tools/cmd/staticcheck@latest
+```
+
+*go.mod 中的格式*
+```go
+module github.com/example/myproject
+
+go 1.24
+
+tool golang.org/x/tools/cmd/stringer
+tool (
+    mvdan.cc/gofumpt
+    honnef.co/go/tools/cmd/staticcheck
+)
+```
+
+*使用工具*
+```sh
+# 直接运行工具
+$ go tool stringer
+
+# 如果命名冲突，需要完整路径
+$ go tool golang.org/x/tools/cmd/stringer
+
+# 列出所有已声明的工具
+$ go tool
+
+# 批量升级所有工具
+$ go get tool
+
+# 安装所有工具到 $GOBIN
+$ go install tool
+```
+
+**注意事项**
+- `tool` 指令不需要在代码中 import 该包
+- 会自动添加对应的 `require` 声明
+- 可通过 `go mod tidy` 补全缺失的 `require` 依赖
+- 多模块工作区中，`tool` meta-pattern 会合并所有工作区模块的工具
+- 通过 `replace` 和 `exclude` 同样可以影响 tool 声明
+
+
+#### Retract 声明废弃版本 (Go 1.16+)
+
+当某个版本被意外发布或发现严重 bug 后，可以使用 `retract` 指令声明该版本不应被依赖。注意：retract 的版本不会从版本控制中删除，只是阻止用户自动升级。
+
+```go
+module github.com/example/myproject
+
+go 1.16
+
+retract v1.0.0        // 废弃特定版本
+retract [v1.1.0, v1.2.0]  // 废弃版本区间
+```
+
+**使用场景**
+- 意外发布了不完整或有 bug 的版本
+- API 变更导致不向后兼容
+- 许可证问题
+
+**工作流程**
+1. 在 `go.mod` 中添加 `retract` 指令
+2. **发布新版本**（版本号必须更高，否则不会被应用）
+3. 用户使用 `go list -m -retracted` 可以看到被 retracted 的版本
+4. `go get @latest` 或 `go mod tidy` 会自动跳过这些版本
+
+**示例**：假设 v1.0.0 意外发布，发布 v1.0.1 并 retract v1.0.0：
+```go
+retract v1.0.0
+```
+
+#### Ignore 忽略目录 (Go 1.17+)
+
+`ignore` 指令告诉 `go` 命令忽略某些目录，不参与包匹配。这在项目中有非 Go 代码目录时有用。
+
+```go
+module github.com/example/myproject
+
+go 1.17
+
+ignore ./node_modules
+
+ignore (
+    vendor/third_party
+    static/assets
+    ./legacy/code
+)
+```
+
+**规则**
+- 以 `./` 开头：相对于模块根目录
+- 不以 `./` 开头：模块内任意深度的同名目录都会被忽略
+- 递归忽略目录下所有文件和子目录
+
+#### Toolchain 声明推荐工具链 (Go 1.21+)
+
+`toolchain` 指令声明一个推荐的 Go 工具链版本，确保团队成员使用相同的编译器版本进行构建，提升复现性。
+
+```go
+module github.com/example/myproject
+
+go 1.21
+
+toolchain go1.21.0
+```
+
+**特点**
+- 推荐的工具链版本不能低于 `go` 指令要求的版本
+- 只有当默认工具链版本低于声明版本时才生效
+- `go get` 更新 `go` 行时会自动写入 `toolchain` 行
+- 有助于解决 "在我机器上能跑" 的问题
+
+> **注意**：Go 1.21+ 中 `go` 指令变为**强制性**要求，工具链拒绝使用高于自身版本的模块。
+
+#### Godebug 设置调试变量 (Go 1.22+)
+
+`godebug` 指令可以在 `go.mod` 中声明 GODEBUG 环境变量，对模块的主包生效。等同于在每个 main package 中添加了 `//go:debug key=value` 编译指令。
+
+```go
+module github.com/example/myproject
+
+go 1.22
+
+godebug default=go1.22
+godebug (
+    panicnil=1          # panic nil 值时是否 panic（1=是，0=否）
+    asynctimerchan=0    # async channel 行为
+    httpmaxheaderbytes=1  # HTTP max header bytes
+)
+```
+
+**常用 GODEBUG 键**
+- `default`: 默认语言行为（如 `go1.22`）
+- `panicnil`: 是否允许 panic(nil)
+- `asynctimerchan`: async timer/channel 错误处理
+- `gcpptls13`: TLS 1.3 行为
+
+**用途**
+- 逐步迁移代码以启用新特性
+- 测试旧行为的兼容性
+- 团队统一调试配置
+
+---
+
+#### Indirect 依赖分块 (Go 1.17+)
+
+从 Go 1.17 开始，`go.mod` 中的间接依赖 (`// indirect`) 会放在**独立的 `require` 块**中，与直接依赖分开。
+
+```go
+module github.com/example/myproject
+
+go 1.21
+
+require (
+    github.com/gin-gonic/gin v1.9.1
+    github.com/stretchr/testify v1.8.4 // indirect
+)
+
+require (
+    github.com/bytedance/sonic v1.9.1 // indirect
+    github.com/chenzhuoyu/base64x v0.0.0-20221115062408-fe39e3f391d0 // indirect
+    golang.org/x/arch v0.3.0 // indirect
+)
+```
+
+**为什么这么做？**
+- 使直接依赖一目了然，方便阅读和维护
+- 为 [Module Graph Pruning](https://go.dev/ref/mod#graph-pruning) 提供信息，支持惰性加载
+- Go 1.17+ 时 `go mod tidy` 会自动区分两个区块
+
+************************
+
 #### 单个Git仓库发布多个包
-
-- go mod init github.com/username/repo-name/{path}
-- git tag -a {path}/v1.0.0
-
 例如
 
 ```sh
