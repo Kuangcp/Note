@@ -82,6 +82,9 @@ categories:
 - 开启ssh服务 pkg install openssh 对应端口默认 8022
 - 执行 termux-setup-storage 命令，建立常用目录软链接
 
+### DriodDesk
+> [GitHub - orailnoor/DroidDesk: DroidDesk turns your Android phone into a real Linux desktop using Termux, Termux X11, TUR, and Proot. Run VS Code, Firefox, LibreOffice, Blender, and more with X11 or VNC support for monitor setup. · GitHub](https://github.com/orailnoor/DroidDesk)  
+
 ### iSH
 > iOS体系内终端模拟器。耗电发热大，且必须前台运行才能保持软件内开启的各种服务线程(ssh,http,tcp等)，因为iOS会冻结后台
 
