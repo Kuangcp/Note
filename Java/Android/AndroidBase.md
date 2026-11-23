@@ -10,14 +10,17 @@ categories:
 - 1. [Android](#android)
     - 1.1. [adb](#adb)
 - 2. [Tips](#tips)
-    - 2.1. [Android和Linux传输文件](#android和linux传输文件)
+    - 2.1. [抓包调试](#抓包调试)
+    - 2.2. [Android和Linux传输文件](#android和linux传输文件)
 
-💠 2023-12-19 15:01:38
+💠 2026-11-23 10:14:31
 ****************************************
 # Android 
 > [developer.android.google.cn](https://developer.android.google.cn/)
 
 1. [apktool](https://bitbucket.org/iBotPeaches/apktool/overview)
+
+> [RoutineMiku/apkstart: Windows 上的安卓应用运行器：双击 APK 即装，应用以独立窗口与桌面图标运行，自持 QEMU 运行时](https://github.com/RoutineMiku/apkstart)  
 
 ## adb
 > Android Debug Bridge
@@ -31,6 +34,9 @@ categories:
 
 
 # Tips
+## 抓包调试
+
+
 ## Android和Linux传输文件
 - Termux 安装ssh
 - adb 

@@ -17,13 +17,12 @@ categories:
     - 2.4. [Loop Engineering](#loop-engineering)
 - 3. [通信](#通信)
     - 3.1. [MCP](#mcp)
-        - 3.1.1. [通信协议细节](#通信协议细节)
     - 3.2. [A2A](#a2a)
     - 3.3. [ACP](#acp)
 - 4. [渲染](#渲染)
     - 4.1. [AG-UI](#ag-ui)
 
-💠 2026-08-17 17:33:32
+💠 2026-11-23 10:14:31
 ****************************************
 
 # Agent
@@ -196,122 +195,7 @@ categories:
 模型层：LLM (如 Claude / GPT) —— 提供核心的推理与理解能力
 
 ## MCP
-> [Introduction - Model Context Protocol](https://modelcontextprotocol.io/introduction)
-> [modelcontextprotocol/servers: Model Context Protocol Servers](https://github.com/modelcontextprotocol/servers)  
-> [supercorp-ai/supergateway: Run MCP stdio servers over SSE and SSE over stdio. AI gateway.](https://github.com/supercorp-ai/supergateway)  
-
-MCP (Model Context Protocol) —— “Agent ↔ 工具与数据”, 由 Anthropic 提出的通用上下文获取协议
-
-为什么要提出MCP呢, Function Call 不够用吗?
-- Function Call 确实能覆盖很多场景，但 MCP 把能力拆成 Tools、Resources、Prompts 三个正交概念，是为了让 AI 和外部系统的协作边界更清晰、更安全、更可维护。
-    - Resources 是 AI 的"眼睛"（只读感知），Prompts 是 AI 的"嘴型"（表达范式），Tools 是 AI 的"手"（改变世界）。
-
-> Tools
-
-
-> Resources 
-
-- 引入了URI 标识 + 订阅/缓存机制，AI 可以只读一次，后续引用 URI 即可。
-- 只读承诺：服务器声明"我不会变"，客户端/AI 可以安全缓存
-- 订阅机制：资源变化时服务器主动推送，AI 不需要轮询
-- URI 即身份：同样的 URI 在不同会话中指向同一逻辑实体
-
-例如
-
-```
-URI 方案：
-  file:///project/src/main.java     ← 本地文件
-  user://profile/preferences          ← 用户配置
-  db://postgres/customers/123       ← 数据库记录（只读视图）
-  git://repo/HEAD:README.md         ← Git 对象
-```
-
-> Prompts
-
-可复用的领域指令模板
-
-- 没有 Prompts 概念时，系统提示词（system prompt）只能通过：客户端硬编码, 或某个 get_prompt_template 的 Tool
-- 这导致可复用的领域指令无法被服务端声明和版本化管理。MCP 的 Prompts 让服务器实现例如说："我提供了一套标准的代码审查模板，客户端可以直接用"。
-
-> 三者协作的完整流程
-
-用户：帮我审查这个 PR
-AI：
-
-    发现服务器声明了 Prompt: "code_review" → 决定使用
-    发现需要参数 {{diff}} → 检查 Resources
-    读取 Resource: git://repo/pulls/42.diff
-    填充 Prompt 模板，生成完整请求
-    审查过程中发现代码调用了外部 API
-    读取 Resource: api://service/v1/openapi.json 了解接口规范
-    最终建议：这里有个 SQL 注入风险
-    用户说：发邮件给作者
-    AI 调用 Tool: send_email（触发用户确认）
-
-> 开源工具
-- [googleapis/genai-toolbox: MCP Toolbox for Databases](https://github.com/googleapis/genai-toolbox)`MCP工具箱操作各种数据库`  
-
-- [MCP java-sdk](https://github.com/modelcontextprotocol/java-sdk)
-
-### 通信协议细节
-> 本地IO
-
-| 特性        | stdio           | 说明                                     |
-| --------- | --------------- | -------------------------------------- |
-| **全双工**   | ✅ 天然支持          | 进程间通过 stdin/stdout 双向读写，没有 HTTP 的半双工限制 |
-| **零网络延迟** | ✅ 无 TCP/HTTP 开销 | 本地进程间通信，没有序列化、握手、路由等开销                 |
-| **无连接管理** | ✅ 无状态问题         | 一个进程一条管道，不存在集群、负载均衡、会话保持               |
-| **简单可靠**  | ✅ 实现极简          | 子进程启动即连，退出即断，心智负担最低                    |
-
-> 网络
-
-通过JSON-RPC交互，对二进制（图片，PDF）不友好有编码成本。
-
-SSE方式： 服务端暴露端点例如 v1/sse ， 客户端建立SSE连接并保持，服务端会立马下发一个 endpoint 事件 
-
-```sse
-event: endpoint
-data: /mcp-servers/debug?sessionId=ffe85774-6933-48e7-90e7-989d427c6e47
-```
-
-客户端后续就对这个endpoint给的地址 发 POST JSON-RPC通信： 客户端->服务端 走endpoint接口，服务端的数据响应走 建立的SSE连接  
-建立连接后通常客户端会先发初始化消息
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "initialize",
-  "params": {
-    "protocolVersion": "2024-11-05",
-    "clientInfo": { "name": "my-ai-client", "version": "1.0" }
-  }
-}
-```
-
-服务端会响应MCP的三要素的列表：Prompts，Tools，Resources
-
-> 但是这个SSE方式存在很大的问题，服务端有状态
-
-SSE 方式解决分布式状态的问题
-- Sticky Session（会话粘滞）：LB 根据 sessionId 参数或 Cookie 将同一客户端的请求路由到同一节点
-- 共享 Session 存储：将 SSE 连接状态存入 Redis，各节点共享
-
-| 旧版 HTTP+SSE                   | 新版 Streamable HTTP      |
-| ----------------------------- | ----------------------- |
-| 两个独立端点 (`/sse` + `/messages`) | **单一端点** (`/mcp`)       |
-| SSE 必须长期保持                    | SSE 变为**可选**，按需升级       |
-| 服务器必须有状态                      | **支持无状态服务器**            |
-| 集群部署困难                        | 与 CDN、LB、API Gateway 兼容 |
-
-如果使用 Streamable HTTP 方式，通常需要HTTP/2
-
-| 能力        | HTTP/1.1                     | HTTP/2            |
-| --------- | ---------------------------- | ----------------- |
-| 服务器→客户端流式 | ✅ 支持（chunked transfer / SSE） | ✅ 支持              |
-| 客户端→服务器流式 | ❌ **不支持**（请求体必须一次性发完）        | ✅ 支持（Stream 多路复用） |
-| 双向同时流式    | ❌ **不可能**                    | ✅ 支持              |
-
+> [MCP](/Ai/MCP.md)
 
 ## A2A
 A2A (Agent-to-Agent) —— “Agent ↔ Agent（跨平台/云端）”,  由谷歌等公司推动的跨平台智能体外交协议
