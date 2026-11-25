@@ -307,7 +307,8 @@ get 方式下的http请求会限制URL长度，会有多方面不同的限制 �
     - [Github: http2-chat-example](https://github.com/ebakhtarov/http2-chat-example )
 
 > HTTP 2.0 才是正常的 ISO 七层协议的实现，增加了第六层表示层  
-> 如果一开始就接触 HTTP 2.0，也就不会有所谓的“粘包”问题了，因为TCP发送数据时，数据本身就是结构化数据，实现了自我的边界定位
+> 如果一开始就接触 HTTP 2.0，也就不会有所谓的“粘包”问题了，因为TCP发送数据时，数据本身就是结构化数据，实现了自我的边界定位  
+> HTTP2 在浏览器各大厂商的设计下，强制要求开启HTTPS，服务端的gRPC是没有这个强制的说法的。
 
 Java: JDK9 才正式支持
 

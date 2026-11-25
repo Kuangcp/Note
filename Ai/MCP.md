@@ -345,6 +345,8 @@ sequenceDiagram
 | 集群 | 需要 sticky session | 2026 起完全无状态，适配 CDN / LB / API Gateway |
 | 断线续传 | 不支持 | 2025-03-26 ~ 2025-11-25 支持 `Last-Event-ID`；2026 移除 |
 
+> 注意这里的 Streamable HTTP 默认是承载于HTTP1.1 其实就是一个长连接，服务端依据调用的情况是响应json还是返回sse。  
+
 ### 3.3 HTTP/1.1 与 HTTP/2
 
 MCP 不强制 HTTP/2：
