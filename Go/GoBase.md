@@ -956,7 +956,8 @@ func walkfunc(path string, info os.FileInfo, err error) error {
 - [groupcache](https://github.com/golang/groupcache) 分布式cache
 - [zlsgo](https://github.com/sohaha/zlsgo)`Web应用脚手架`
 
-
+> [coder/websocket: Minimal and idiomatic WebSocket library for Go](https://github.com/coder/websocket)  
+> [gorilla/websocket: Package gorilla/websocket is a fast, well-tested and widely used WebSocket implementation for Go.](https://github.com/gorilla/websocket)  
 ************************
 
 # Tips
