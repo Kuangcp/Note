@@ -86,12 +86,19 @@ ES 的 update 在底层就是 “先标记旧文档为已删除，再写入新�
 ## 优化写入
 > [提升 Elasticsearch 写入速度的案例分享](https://www.infoq.cn/article/t7b52mbzxqkwrrdpVqD2)  
 
-- 大批量写入前
+- 在 ES 生产调优中，决定 Batch 大小的黄金标准是：控制单次 Bulk 请求的体积在 5MB ～ 15MB 之间
+- 更健康的做法是 保持较小的 Batch（如 200～500），配合 2～4 个并发线程轮询发送
+- 大批量写入 场景
    - 设置副本为0写入后再调整副本避免资源竞争
-   - 设置刷盘周期 refresh_interval 例如1h 或者 -1 直接关闭落盘（规避IO风暴，带来更高写入吞吐量，也代表更大内存压力，所以需要权衡利弊）  
-- 增量新增和更新时： 按实际业务
-
-设置长达 1h 的 refresh_interval 确实能极大缓解 IO 风暴，但那通常是“离线数仓”或“大批量离线导入”的极端优化，并不适合“交互式搜索”场景。
+   - 设置刷盘周期 refresh_interval 例如1h 或者 -1 直接关闭 （规避IO风暴，带来更高写入吞吐量，也代表更大内存压力和 Translog 膨胀，所以需要权衡利弊）  
+      - 设置长达 1h 的 refresh_interval 确实能极大缓解 IO 风暴，但那通常是“离线数仓”或“大批量离线导入”的极端优化，并不适合“交互式搜索”场景。
+      - Refresh: 将数据从 JVM 内存缓冲区（Indexing Buffer）写入操作系统的 Filesystem Cache（文件系统缓存），并生成新的 Lucene Segment。此时数据变得可被搜索（Near Real-Time），但尚未真正强制刷入物理磁盘
+      - Flush： 将 Filesystem Cache 里的数据 fsync 到物理磁盘，并清空 Translog 的操作。
+- 更新 场景
+   - update要小batch， 新增场景下数据都是append，适合大batch
+      - 因为update成本比create更高（局部更新（update）本质上包含读、合并、写三个重度操作）
+   - refresh_interval 折中设为 30s 或 60s（既能大幅缓解 Segment 碎片与 Merge 风暴，又能保证数据在一分钟内可见）
+   - ES 底层基于 Lucene，其文档（Segment）是不可变的，所以update成本大是因为即使只更新一个字段，整个文档也要拿出来重新索引和分词再入库。
 
 不同场景的最佳实践建议
 
@@ -118,11 +125,7 @@ ES 的 update 在底层就是 “先标记旧文档为已删除，再写入新�
 * 调大 indices.memory.index_buffer_size（默认是堆内存的 10%）。
 * 这样内存能 hold 住更多数据，减少强制刷盘。
 
-
-
-
 写入的bulk如果出现了高时延的情况，还可能拖慢查询的性能，因为写入线程池满了后会占用查询的线程（ES 8 默认 node.processors 共享），就可能导致查询请求排队从而导致 写入和查询 都出现高时延
-
 
 ## 查询
 1. 在数据无变动的情况下 同一个DSL执行结果可能不一致，分布式查询机制导致
