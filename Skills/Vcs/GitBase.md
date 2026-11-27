@@ -79,7 +79,7 @@ categories:
     - 8.2. [gitattributes](#gitattributes)
 - 9. [自定义插件](#自定义插件)
 
-💠 2026-11-09 00:13:24
+💠 2026-11-27 16:50:44
 ****************************************
 
 # Git基础
@@ -881,8 +881,16 @@ merge 会保留分支图, rebase 会保持提交记录为单分支。rebase操�
 - 新建关联到已有分支 git worktree add ../my-app-hotfix hotfix
 - 新建且新建分支 git worktree add ../my-app-ui -b feat-ui
 - git worktree list
-- 删除 git worktree remove ../my-app-hotfix
-- 清理 git worktree prune
+- 安全删除工作区 git worktree remove ../my-app-hotfix
+- prune 清理
+    - git worktree prune
+    - Git 默认不允许同一个分支同时在两个 worktree 中检出。如果你手动删掉了某个 worktree 文件夹但没运行 prune，当你尝试在其他地方再次 checkout 该分支时，Git 会报错提示 fatal: 'xxx' is already checked out at ...。运行 git worktree prune 清除残留记录后，该分支即可恢复正常使用。
+    - 清理失效的 gitdir 指针与配置文件 它会扫描主仓库 .git/worktrees/ 下的所有子目录，检查其中记录的 gitdir 路径在磁盘上是否还存在。如果目标文件夹已消失，就会把 .git/worktrees/<name> 整个删掉。
+    - 清理被 lock 但已过期/失效的记录（配合参数） 如果某个 worktree 之前被 git worktree lock 锁定（例如放在移动硬盘或网络驱动器上的工作区），普通的 prune 会跳过它以防误删。
+- move：移动工作区目录位置. 不能手动搬目录，因为有.git 的路径引用需要改
+    - git worktree move ../project-hotfix ../archive/project-hotfix-v2
+- lock / unlock：锁定与解锁工作区
+    - 如果你的某个 worktree 放在外部存储（U盘、移动硬盘、网络挂载盘）上，盘符拔出时 Git 可能会误以为目录被删了而在自动 gc 时清理它。用 lock 可以防止被自动 prune
 
 ************************
 
