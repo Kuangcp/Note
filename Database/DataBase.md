@@ -40,9 +40,9 @@ categories:
 - 5. [分库分表](#分库分表)
 - 6. [大数据](#大数据)
 - 7. [数据库中间件](#数据库中间件)
-- 8. [图形化工具](#图形化工具)
+- 8. [图形客户端](#图形客户端)
 
-💠 2025-11-05 17:04:21
+💠 2026-11-29 22:22:09
 ****************************************
 # 数据库
 > [码农翻身:爱炫耀的数据库老头儿](https://mp.weixin.qq.com/s?__biz=MzAxOTc0NzExNg==&mid=2665514001&idx=1&sn=17b72c3e69db6c4277e3045c699b7b6b&chksm=80d67c52b7a1f5446020826841869221873f4578524181384592839d19c4810dc68807117e13&scene=21#wechat_redirect) `事务,undo日志`
@@ -227,7 +227,7 @@ Boyce-Codd Normal Form（巴斯-科德范式）
 ## SQLite
 > [Official Site](https://sqlite.org/index.html)  
 
-1. 客户端 [sqlitebrowser](https://sqlitebrowser.org/)  
+> [rqlite/rqlite: The lightweight, fault-tolerant database built on SQLite. Designed to keep your data highly available with minimal effort.](https://github.com/rqlite/rqlite)  
 
 常见后缀 
 - .db 数据文件 
@@ -261,7 +261,8 @@ Hive Hbase Impala Presto Doris Kylin
 # 数据库中间件
 > [MyCat：开源分布式数据库中间件](https://www.csdn.net/article/2015-07-16/2825228)
 
-# 图形化工具
+# 图形客户端
+- [Kuangcp/DB-G](https://github.com/Kuangcp/DB-G)  
 
 - [Mysql-Font](https://github.com/NilsHoyer/MySQL-Front) `连接Mysql的客户端`
 - [HeidiSQL](https://github.com/HeidiSQL/HeidiSQL)
@@ -269,3 +270,4 @@ Hive Hbase Impala Presto Doris Kylin
 - [dbeaver](https://github.com/dbeaver/dbeaver)
     - 配置文件 `/usr/share/dbeaver/dbeaver.ini`
 - [dbgate](https://github.com/dbgate/dbgate)
+- [t8y2/dbx](https://github.com/t8y2/dbx)  
