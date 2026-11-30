@@ -310,10 +310,11 @@ STCP协议混合了UDP和TCP的特性。
     - Netty中是 `io.netty.handler.codec.http.websocketx.WebSocketServerHandshakerFactory#newHandshaker` 中实现多版本
     - Spring-Websocket 中定义了接口： `org.springframework.web.socket.server.RequestUpgradeStrategy#getSupportedVersions` 在不同的Web容器实现中做声明支持
         - Spring5 有 Jetty Jetty10 Tomcat Undertow WebSphere
-- 注意浏览器Api中，WebSocket建立时只支持url和protocols参数， protocols 的值会成为 Sec-WebSocket-Protocol 的值
+- **子协议** 注意浏览器Api中，WebSocket建立时只支持url和protocols参数， protocols 的值会成为 Sec-WebSocket-Protocol 的值
     - 如果前端通过websocket连接时指定了Sec-WebSocket-Protocol，后端接收到连接后，必须原封不动的将Sec-WebSocket-Protocol头信息返回给前端，否则连接会抛出异常
-    - 如果需要传递业务性参数，例如 token，appId等，通常可以拼接在url后面，也可以借用这个字段来传递参数
-- 如果是语言级别的库或框架就不受这个限制了，可以在握手http请求追加任意的header参数值，相当于自行扩展了RFC定义
+    - 常见的子协议: soap wamp mqtt graphql-ws
+- 传递业务性参数，例如 token，appId等，通常可以拼接在url后面，也可以借用这个字段来传递参数（浏览器客户端更常用）
+    - 如果是语言级别的库或框架就不受这个限制了，可以在握手http时追加任意的header参数值，相当于自行扩展了RFC定义
 
 > 关闭流程
 - 正常关闭时 TCP 的四次挥手，异常关闭则是 TCP 协议 发送 rst 包
