@@ -18,7 +18,7 @@ categories:
     - 1.6. [Helicone](#helicone)
     - 1.7. [Coze](#coze)
 
-💠 2026-11-09 18:32:39
+💠 2026-11-30 17:32:52
 ****************************************
 # Agent 观测
 
@@ -46,7 +46,14 @@ LangChain 生态最佳搭配， 但是只有商业版本
 
 支撑每天数百万级 Trace 的高并发场景。 但是需要避免无意义的小trace，例如服务的健康检查ping。浪费磁盘
 
-> [Migrate Langfuse v3 to v4 (self-hosted) - Langfuse](https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations)  
+`V4`
+- [Migrate Langfuse v3 to v4 (self-hosted) - Langfuse](https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations)  
+- 架构调整，使用 "Observations-first" 数据模型。 中间件 PG，CK，Redis 都有大版本的升级。
+    - 查询与看板性能跃升（10 倍以上）。v3 时代查询 Trace 需要对 ClickHouse 中的 traces 和 observations 表做实时 JOIN 和去重；v4 改为宽表、不可变（Append-only）的单一 Observations 模型，大数据量下的列表加载从秒级降至毫秒级。
+    - 解锁自托管专属的高级检索与告警。v4 为开源自托管版本开放了基于 ClickHouse 的 Input / Output / Metadata 全文检索、统一过滤搜索栏、以及针对特定指标（如异常耗时、成本或评分波动）的原生告警（Alerts）功能。
+    - 内置 AI Gateway 与 Skill 管理。v4.88 已经集成了成熟的内置 AI Gateway（支持统一模型路由、预算上限控制、敏感信息脱敏护栏）以及面向 Agent 的 Skill 版本管理与追踪能力。
+    - 全面增强的 Agent 观测与评估视图。重绘了长链路 Agent Trace 视图和连续对话 Session 视图，新增对 MCP（Model Context Protocol）Span 的原生记录，同时支持历史数据回填评估以及自定义 HTTP 代码评估器执行器。
+
 
 ### Langfuse-评测
 Langfuse 已经不仅仅是一个监控（Tracing）平台，它在 LLM 评测（Evaluation） 领域的功能闭环度非常高。

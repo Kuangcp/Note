@@ -68,7 +68,7 @@ categories:
         - 3.8.2. [Xrdp](#xrdp)
 - 4. [Tips](#tips)
 
-💠 2026-07-28 20:58:48
+💠 2026-11-30 17:32:52
 ****************************************
 # Linux网络管理
 
@@ -834,11 +834,12 @@ _客户端_
 ### Clash
 [Clash Fork](https://github.com/Ieooo/clash) [DryPeng/clashT](https://github.com/DryPeng/clashT)  
 
-> [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) | [Clash Meta](https://wiki.metacubex.one/)  新版本内核
+> [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) | [Clash Meta](https://wiki.metacubex.one/)  新版本内核  
+> [haishanh/yacd: Yet Another Clash Dashboard](https://github.com/haishanh/yacd)`纯web客户端`  
 
-https://github.com/clash-verge-rev/clash-verge-rev
-
-> [haishanh/yacd: Yet Another Clash Dashboard](https://github.com/haishanh/yacd)  
+`附内核的 完整客户端`
+> [21stware/bowel: Native mihomo (Clash Meta) client for macOS, Windows, Linux & Android: GPU-rendered Go UI, no Electron or WebView. Rules, TUN, gateway mode, CLI/TUI and a built-in MCP server.](https://github.com/21stware/bowel)  
+> [clash-verge-rev/clash-verge-rev: A modern GUI client based on Tauri, designed to run in Windows, macOS and Linux for tailored proxy experience](https://github.com/clash-verge-rev/clash-verge-rev)  
 
 ### Sing-box
 
