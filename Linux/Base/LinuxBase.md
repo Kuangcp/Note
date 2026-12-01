@@ -43,6 +43,7 @@ categories:
     - 1.8. [内核](#内核)
 - 2. [系统资源管理](#系统资源管理)
     - 2.1. [ulimit](#ulimit)
+        - 2.1.1. [资源设限](#资源设限)
     - 2.2. [CPU](#cpu)
     - 2.3. [内存](#内存)
         - 2.3.1. [overcommit](#overcommit)
@@ -76,7 +77,7 @@ categories:
         - 4.5.1. [rng-tools 的实现原理](#rng-tools-的实现原理)
         - 4.5.2. [现代 Linux 内核（Kernel 5.6+）的重要机制演变](#现代-linux-内核kernel-56的重要机制演变)
 
-💠 2026-09-07 00:48:07
+💠 2026-12-01 18:21:46
 ****************************************
 
 # Linux系统
@@ -789,6 +790,28 @@ _系统运行级别_
    * hard nofile 4096
    ```
 
+### 资源设限
+> cpulimit
+
+工作原理：它通过向进程周期性发送 SIGSTOP（暂停）和 SIGCONT（恢复）信号来控制时间片。
+
+- `cpulimit -p $(pgrep -f magpie) -l 50 -b` 限制已运行的 magpie 进程 CPU 占用上限为 50%
+
+> systemd-run 
+
+Linux 系统中基于内核 cgroup（Control Groups） 的命令行工具，可以直接在启动任意普通进程时创建一个临时的资源隔离单元（Scope 或 Service），无需编写 .service 文件即可实现内核级的 CPU、内存、磁盘 I/O、进程数及网络带宽限制（比 cpulimit 更平滑，不会通过 SIGSTOP 强行暂停进程
+
+- `systemd-run --user --scope -p CPUQuota=50% -p CPUWeight=20 magpie` 限制 magpie 最多使用 50% 的单核 CPU，且降低调度权重
+- `systemd-run --user --scope --unit=firefox-limited -p MemoryHigh=6G -p MemoryMax=7.5G -p MemorySwapMax=1G firefox`
+    - MemoryHigh=6G：温和的警戒线，逼迫 Firefox 自己清理缓存和休眠后台标签页，体验最流畅。
+    - MemoryMax=7.5G：最后的安全防线，防止单个失控网页突破限制。
+    - MemorySwapMax=1G：允许极少量冷数据换出到 Swap（避免彻底禁用 Swap 导致峰值瞬间误杀），但限制在 1G 以内，防止 Firefox 疯狂写磁盘拖死整机。
+    - `systemctl --user status firefox-limited.scope` 通过这个命令的结果， 里的Memory行确认限制是生效的
+
+> taskset
+
+- `taskset -c 0,1 magpie` 绑定0号和1号cpu 启动命令， 或者 -p 参数限制已有pid
+
 ## CPU
 > [linux cpu load](https://www.scalyr.com/blog/linux-cpu-load/)
 
@@ -805,9 +828,6 @@ Usage 和 Load 的区别， 使用率针对于Cpu 时间，负载针对于等待
         - 不可中断则是它正在做某些工作不能被中断比如等待磁盘IO等，**其状态为D**
     > 注意: 一个逻辑核且负载为1时表示有线程一直在等待或运行（满载），四个逻辑核且负载为4时表示四个核心都一直有线程在等待或运行（满载）
 - lscpu 展示CPU信息
-
-- taskset 将任务绑定在指定cpu核心上
-  - `taskset -c 0,1,2,3,4 command`
 
 ************************
 

@@ -21,7 +21,7 @@ categories:
         - 1.3.2. [插件](#插件)
     - 1.4. [Vivaldi](#vivaldi)
 
-💠 2025-05-15 15:33:14
+💠 2026-12-01 18:21:46
 ****************************************
 # 浏览器
 [neko](https://github.com/m1k1o/neko)`runs in docker and uses WebRTC`
@@ -98,14 +98,6 @@ categories:
 1. 地址栏 `% Java` 就可以在已打开的标签页中搜索Java
 
 ### Tips
-> 在B站看视频 看久了就会发现内存爆炸, 曾经全屏看LOL直播连续6个小时, 然后结束的时候发现出不去了, 要等好久  
-> 等了半天打开htop一看firefox 占用内存 6g, 负载 297, 怪不得风扇转这么大声...  
-> 原以为是Firefox 的问题, 用 Chrome 看B站一样的场景, 看了没多久就是CPU负载高 内存泄露严重, 所以是操作系统问题还是B站问题....
-
-************************
-> firefox 突然crash并且无法重新打开 124.07 版本，删Profiles重置也不生效，降级到122.0b3后可正常使用
-
-论坛里提到可能和滚动升级的共享库版本不一致有关，但是近一个月没更新底层库和软件了（因为另一个安全验证的问题），感觉可能是打开了阿里云盘和百度云盘两个站点导致的
 
 > 问题优化： 内存资源占用大
 1. `about:memory` 查看内存情况
@@ -114,6 +106,7 @@ categories:
 1. `about:unloads` 手动触发tab卸载
 1. `about:processes` 查看tab进程 **Shift + Esc**
 1. [Auto Tab Discard 插件](https://addons.mozilla.org/en-US/firefox/addon/auto-tab-discard/)
+1. `browser.tabs.unloadOnLowMemory` 设置true
 
 *********************
 
