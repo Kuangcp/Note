@@ -16,7 +16,7 @@ categories:
         - 1.3.1. [线程](#线程)
     - 1.4. [ClassLoader](#classloader)
 
-💠 2025-05-19 17:31:44
+💠 2026-12-04 23:39:24
 ****************************************
 # Troubleshoot
 当遇到需要对某个Java应用性能调优，故障处理时的技能或思路汇总
@@ -117,8 +117,34 @@ categories:
 
 - 堆内 用JVM工具进行分析，结合GC日志
 - 堆外
-    - [堆外内存](/Java/AdvancedLearning/JVM.md#directmemory-堆外内存)  
-    - 如果是K8S对pod内存设限导致的kill，还需考虑 cache/buff 占用高的情况
+    - [堆外内存](/Java/AdvancedLearning/JVM.md#directmemory-直接内存)  
+    - 如果是K8S对pod的内存设限导致的OOMkill，还需考虑 cache/buff 占用高的情况
+
+> [JVM 堆外内存排查流程 - 知乎](https://zhuanlan.zhihu.com/p/669473851)  
+
+```
+less /proc/<pid>/smaps 如果能直接发现异常的块，直接dump看内容
+gdb attach <pid>
+dump memory /tmp/0x7fb9b0000000-0x7fb9b3ffe000.dump 0x7fb9b0000000 0x7fb9b3ffe000
+strings -10 /tmp/0x7fb9b0000000-0x7fb9b3ffe000.dump
+
+变化值对比法： 不同时间执行 pmap -x pid ，对比差异，找到内存块
+pmap -x 1 > pmap-`date +%F-%H-%M-%S`.log
+icdiff pmap-2023-07-27-09-46-36.log pmap-2023-07-28-09-29-55.log | less -SR
+tail -c +$((0x00007face0000000+1)) /proc/1/mem|head -c $((11616*1024))|strings|less -S
+
+```
+
+```bash
+PID=7
+grep -E '^(RssAnon|RssFile|RssShmem|VmRSS|Threads)' /proc/$PID/status
+cat /proc/$PID/cgroup                       # 先确认是 cgroup v1 还是 v2，路径不同
+cat /sys/fs/cgroup/memory/memory.usage_in_bytes            # v1
+cat /sys/fs/cgroup/memory/memory.limit_in_bytes            # v1
+grep -E '^(anon|file|cache|rss|total_rss|total_cache|total_direct|inactive_file)' \
+  /sys/fs/cgroup/memory/memory.stat                        # v1
+# v2 对应：memory.current / memory.max / memory.stat (anon, file, slab, kernel_stack, …)
+```
 
 ************************
 

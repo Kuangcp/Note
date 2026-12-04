@@ -17,7 +17,7 @@ categories:
     - 2.2. [Theme](#theme)
     - 2.3. [Icon](#icon)
 
-💠 2026-09-07 15:01:07
+💠 2026-12-04 23:39:24
 ****************************************
 
 # GUI
@@ -100,6 +100,7 @@ categories:
 ************************
 
 ## Icon
+> [SVG Repo - Free SVG Vectors and Icons](https://www.svgrepo.com/)  
 
 1. /usr/share/icons
    - 例如： `/usr/share/icons/Papirus/128x128/apps/`

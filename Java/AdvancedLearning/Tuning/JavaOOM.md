@@ -18,7 +18,7 @@ categories:
     - 1.7. [GC overhead limit exceeded](#gc-overhead-limit-exceeded)
 - 2. [分析](#分析)
 
-💠 2024-12-10 22:06:23
+💠 2026-12-04 23:39:24
 ****************************************
 # OOM 
 > 注意OOM并不代表Java进程一定会退出，如果导致OOM的地方能被catch，且泄漏点能随着这次任务的终止而可回收的话，JVM将继续正常运行。  
@@ -138,6 +138,8 @@ https://juejin.cn/post/7114516283290288158
 
 ## GC overhead limit exceeded
 > [Error java.lang.OutOfMemoryError: GC overhead limit exceeded](https://stackoverflow.com/questions/1393486/error-java-lang-outofmemoryerror-gc-overhead-limit-exceeded)
+
+根据 Oracle 官方文档，触发 GC overhead limit exceeded 的精确条件是：JVM 花费了超过约 98% 的时间在做垃圾回收，但每次回收仅能释放不到 2% 的堆内存，并且这种状态连续发生了 5 次（最近 5 次连续 GC），此时就会抛出该错误。
 
 
 # 分析

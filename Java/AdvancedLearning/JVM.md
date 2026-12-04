@@ -28,6 +28,8 @@ categories:
         - 3.1.5. [方法区 Java7](#方法区-java7)
     - 3.2. [Native Memory 非堆内存](#native-memory-非堆内存)
         - 3.2.1. [NMT Native Memory Tracking](#nmt-native-memory-tracking)
+            - 3.2.1.1. [Internal](#internal)
+            - 3.2.1.2. [Direct](#direct)
         - 3.2.2. [Metaspace 元空间](#metaspace-元空间)
         - 3.2.3. [DirectMemory 直接内存](#directmemory-直接内存)
         - 3.2.4. [Code Cache](#code-cache)
@@ -38,7 +40,7 @@ categories:
 - 5. [Extend](#extend)
     - 5.1. [CRaC](#crac)
 
-💠 2026-09-10 17:32:27
+💠 2026-12-04 23:39:24
 ****************************************
 # JVM
 > JVM结构及设计
@@ -340,7 +342,8 @@ Native Memory 主要是JNI、线程栈、编译器、符号表、Deflater/Inflat
     - scale 设置展示的单位值默认KB (MB or GB)
     - statistics detail模式输出统计信息
 
-> 示例
+> 示例 (JDK8)
+
 ```sh
 Native Memory Tracking:
 Total: reserved=10019737KB, committed=997089KB () reversed保留内存 （ps中的VSZ）  commited实际提交内存 （ps中的RSS）
@@ -364,7 +367,7 @@ Total: reserved=10019737KB, committed=997089KB () reversed保留内存 （ps中�
 -                  Compiler (reserved=183KB, committed=183KB)
                             (malloc=40KB #208) 
                             (arena=142KB #15)
--                  Internal (reserved=84975KB, committed=84975KB)  DirectMemory区域
+-                  Internal (reserved=84975KB, committed=84975KB)  DirectMemory区域， Java NIO常用
                             (malloc=84943KB #16310) 
                             (mmap: reserved=32KB, committed=32KB) 
 -                    Symbol (reserved=4984KB, committed=4984KB)
@@ -376,6 +379,21 @@ Total: reserved=10019737KB, committed=997089KB () reversed保留内存 （ps中�
 -               Arena Chunk (reserved=2214KB, committed=2214KB)
                             (malloc=2214KB) 
 ```
+
+#### Internal
+> JDK8 特有的坑：DirectByteBuffer 记在 Internal，不叫 Direct
+
+- Java NIO 的 DirectByteBuffer（最核心大头）：包括 Netty（Redisson、gRPC、WebClient/Reactor Netty）、Tomcat NIO 接收/发送缓冲区
+    - Files.newOutputStream / FileChannel 底层向操作系统读写大文件时由 JDK 自动分配的线程本地临时直接缓冲区（Util.getTemporaryDirectBuffer）——每次上传/下载 3.4MB 图片流时，JDK 底层 Channel 就会在这里借用一块 DirectByteBuffer！
+
+- HotSpot JVM 内部结构：PerfData 监控共享内存、命令行参数解析、动态内存管理结构等。
+- 压缩流（Deflater / Inflater）：GZIP / ZIP / JAR 解压时调用的 C 语言 zlib 内存。
+- Unsafe.allocateMemory()：第三方库通过 sun.misc.Unsafe 直接向操作系统申请的堆外内存。
+
+> 注：ImageIO 解码后的 BufferedImage 像素矩阵主要在 Java 堆内（int[]/byte[]）；但如果 ImageIO 开启了磁盘缓存或底层走原生解码器，其缓冲通道也会借用一小部分 Internal 直接内存。
+
+#### Direct
+JDK11+ 才有独立的 Direct 段
 
 ************************
 
@@ -421,22 +439,7 @@ Metaspace实际分配的大小是随着需要逐步扩大的，**每次扩大需
     - 该参数只能限制 DirectByteBuffer（Bits）申请内存的最大值，无法限制Unsafe申请内存
     - `如果未手动指定值，通过jcmd工具查看的值为0,实际取值参考：`
         - 使用CMS,Parallel GC时默认值为： MaxHeapSize - Survivor
-        - 使用G1时最大默认是 MaxHeapSize
-
-> [JVM 堆外内存排查流程 - 知乎](https://zhuanlan.zhihu.com/p/669473851)  
-
-```
-less /proc/<pid>/smaps 如果能直接发现异常的块，直接dump看内容
-gdb attach <pid>
-dump memory /tmp/0x7fb9b0000000-0x7fb9b3ffe000.dump 0x7fb9b0000000 0x7fb9b3ffe000
-strings -10 /tmp/0x7fb9b0000000-0x7fb9b3ffe000.dump
-
-变化值对比法： 不同时间执行 pmap -x pid ，对比差异，找到内存块
-pmap -x 1 > pmap-`date +%F-%H-%M-%S`.log
-icdiff pmap-2023-07-27-09-46-36.log pmap-2023-07-28-09-29-55.log | less -SR
-tail -c +$((0x00007face0000000+1)) /proc/1/mem|head -c $((11616*1024))|strings|less -S
-
-```
+        - 使用G1时最大默认是 MaxHeapSize **所以未显式设置该参数时不能用G1的堆做Pod的内存limit**
 
 JVM指定 tcmalloc内存分配器 调试分析
 
