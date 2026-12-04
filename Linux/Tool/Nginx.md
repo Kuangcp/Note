@@ -24,8 +24,6 @@ categories:
         - 4.3.1. [静态资源+反代理后端](#静态资源反代理后端)
         - 4.3.2. [前后端分离时避免跨域](#前后端分离时避免跨域)
     - 4.4. [配置https](#配置https)
-        - 4.4.1. [自签发证书](#自签发证书)
-        - 4.4.2. [配置 HTTPS](#配置-https)
     - 4.5. [配置Websocket反向代理](#配置websocket反向代理)
     - 4.6. [代理-HTTP转发](#代理-http转发)
     - 4.7. [防盗链](#防盗链)
@@ -43,7 +41,7 @@ categories:
     - 7.5. [nuster](#nuster)
 - 8. [Tips](#tips)
 
-💠 2026-07-14 12:48:21
+💠 2026-12-05 01:57:43
 ****************************************
 # Nginx
 
@@ -254,41 +252,50 @@ _配置统一出口_
 
 如果使用caddy就会很简单，它会自动续签 lets crypt
 
-### 自签发证书
-- [Linux: 自签发证书](/Linux/Base/LinuxNetwork.md#自签发证书)
-
-`配置HTTPS`
-
-```ini
-    upstream one {
-        server 127.0.0.1:8888;
-    }
-    server {
-        listen 443;
-        server_name web.me;
-
-        # 主要就是添加了这一块
-        ssl on; # 1.15.0 起弃用  仅使用 listen 443 ssl;
-        ssl_certificate  /data/https/server.crt;
-        ssl_certificate_key  /data/https/server.key;
-        
-        # http 转向 https
-        return 302  https://$host$request_uri;
-
-        location / {
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forward-For $proxy_add_x_forwarded_for;
-            proxy_set_header Host $http_host;
-            proxy_set_header X-Nginx-Proxt true;
-            proxy_pass http://one; # 注意Nginx已经配置了SSL，后端只需支持http协议即可
-            proxy_redirect off;
-        }
-    }
-```
-
-### 配置 HTTPS
+手动签发和续签
 - lego
 - certbot
+
+> lego 流程
+
+```conf
+upstream one {
+    server 127.0.0.1:8888;
+}
+server {
+    listen 80;
+    listen 443 ssl;
+    server_name xxx.kuangcp.top;
+
+    #ssl_certificate /etc/nginx/ssl/xxx.kuangcp.top.crt;
+    #ssl_certificate_key /etc/nginx/ssl/xxx.kuangcp.top.key;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt; # 临时验证目录
+    }
+
+    location / {
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forward-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Nginx-Proxt true;
+        proxy_pass http://one; # 注意Nginx已经配置了SSL，后端只需支持http协议即可
+        proxy_redirect off;
+    }
+}
+```
+- /etc/nginx/conf.d 新建一个 xxx.conf,填入以上内容
+- nginx -s reload 让这个域名的校验地址生效
+- lego --email="xxx@email.com" --domains="xxx.kuangcp.top" --http --http.webroot="/var/www/letsencrypt" run  用lego生成证书
+- cp .lego/certificates/xxx.kuangcp.top.crt /etc/nginx/ssl/xxx.kuangcp.top.crt
+- cp .lego/certificates/xxx.kuangcp.top.key /etc/nginx/ssl/xxx.kuangcp.top.key
+- 然后将 nginx 配置的 ssl_certificate 和 ssl_certificate_key 注释打开 nginx -s reload 就完成了
+
+配置cron 自动续签 `0 2 * * * /usr/local/bin/lego --email="xxx@email.com" --domains="xxx.kuangcp.top" --http renew --renew-hook="nginx -s reload"`
 
 ## 配置Websocket反向代理
 ```ini

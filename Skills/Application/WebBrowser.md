@@ -21,7 +21,7 @@ categories:
         - 1.3.2. [插件](#插件)
     - 1.4. [Vivaldi](#vivaldi)
 
-💠 2026-12-01 18:21:46
+💠 2026-12-05 01:57:43
 ****************************************
 # 浏览器
 [neko](https://github.com/m1k1o/neko)`runs in docker and uses WebRTC`
@@ -85,12 +85,8 @@ categories:
     - insertAfterCurrentExceptPinned
 1. 移除插件签名验证限制 `xpinstall.signatures.required` 设置为false
 1. 网页重定向次数限制 默认 20 `network.http.redirection-limit` 设置为0就禁止了网页的重定向
+1. 低内存时卸载tab `browser.tabs.unloadOnLowMemory`
 
-1. 对于自己喜欢多开火狐的习惯, 整理如下习惯
-    - 安装开发版本, 使用默认的配置
-    - 使用开发版本的可执行文件, 通过 -P 参数配置一个新的配置目录
-    1. 前者是重度使用(往往很多标签20+), 常用的标签页全部固定, 一些TODO的tab也放在这里, 用于开发和娱乐(1000M-2000M)
-    1. 后者是轻度使用(开10个以下标签), 仅在内存不够时, 只用于内存不足时开发必需 (一般400M左右)
 
 ### 使用
 1. 地址栏 `@bing @baidu...` 即可使用指定的搜索引擎进行搜索

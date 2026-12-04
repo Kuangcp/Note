@@ -138,7 +138,7 @@ categories:
 
 ```ini
 [user]
-    email = kuangcp@aliyun.com
+    email = kuangcp@xxx.com
     name = kuangcp
 [core]
     quotepath = false # 配置路径显示为中文
