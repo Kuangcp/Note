@@ -39,7 +39,7 @@ categories:
     - 3.1. [nextcloud](#nextcloud)
     - 3.2. [Protobuf](#protobuf)
 
-💠 2025-05-08 18:58:49
+💠 2026-12-06 22:57:58
 ****************************************
 # Docker应用
 > [https://docs.docker.com/samples/](https://docs.docker.com/samples/)  
@@ -48,7 +48,6 @@ categories:
 - [Official: Docker in docker](https://hub.docker.com/_/docker/)
 - [Official: registry](https://hub.docker.com/_/registry/)
 
-> [如何创建尽可能小的Docker容器教程](http://www.open-open.com/lib/view/open1419760974078.html)
 > [参考: 一次 Docker 容器内大量僵死进程排查分析](https://juejin.im/post/5e0002adf265da33dc7a3a1f?from=singlemessage)  
 
 ## 个人镜像
@@ -68,6 +67,8 @@ categories:
 ***********************************
 ## Linux发行版
 > 只适合自己折腾, 不应该用于应用的镜像, 应用不该开放ssh
+
+debian:stable-slim 和 Alpine 是众多应用的基础镜像。站在Glibc的适配性上来说Java后端应用选择debian会更好。
 
 ### Ubuntu-ssh
 - 最为简单的是：`docker run  -i -t --name ubuntu17 -p 34433:22 ubuntu /bin/bash`
