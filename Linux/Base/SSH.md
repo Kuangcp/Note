@@ -88,7 +88,7 @@ _服务端_
 
 > 非交互式密码登录
 1. 安装sshpass [完整教程](https://linux.cn/article-8086-1.html)
-2. sshpass -p '密码' 后接正常的ssh命令 ssh user@host `占用了ssh指定端口的参数，指定端口就需要改成 -P`
+2. sshpass -p '密码' ssh user@host `-p 占用了ssh指定端口的参数，指定端口就需要改成 -P （和scp一样）`
 
 ### 复制粘贴建立密钥对
 _客户端_

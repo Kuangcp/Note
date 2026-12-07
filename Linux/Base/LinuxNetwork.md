@@ -857,8 +857,11 @@ https://github.com/xinggaoya/sing-box-windows/releases
 
 > [eirture/tcp-proxy: A TCP proxy command line tool, written in Golang](https://github.com/eirture/tcp-proxy)  
 
+**tcpee**
+
 > [gruf/tcpee: simple multi-threaded TCP proxy in Go - Codeberg.org](https://codeberg.org/gruf/tcpee)`注意proxy-proto设置为false可正常使用`  
 
+tcpee -c mysql.conf 启动转发
 ```toml
 [example-name]
     server-timeout = "300s"
@@ -866,7 +869,7 @@ https://github.com/xinggaoya/sing-box-windows/releases
     server-keepalive = "150s"
     client-keepalive = "150s"
     proxy = [
-        "0.0.0.0:9868 -> 192.168.56.10:3306"
+        "0.0.0.0:9868 -> 192.168.12.82:3306"
     ]
     # Enable writing of v1 compatible
     # proxy protocol headers
