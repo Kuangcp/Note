@@ -43,7 +43,7 @@ categories:
 - 5. [Tips](#tips)
     - 5.1. [CORS 跨域](#cors-跨域)
 
-💠 2026-11-09 16:17:45
+💠 2026-12-08 00:34:15
 ****************************************
 # HTTP
 > HyperText Transfer Protocol (超文本传输协议) 他是一种用于分布式、协作式和超媒体信息系统的应用层协议
@@ -371,6 +371,35 @@ HTTP/3 是一种基于 IETF QUIC（一种基于 UDP 的多路复用和安全传�
 旧版本HTTPS都是使用SSL，但是现在基本都是使用TLS 的 1.2 1.3，口语惯例还是称为 SSL握手
 
 > [httpstat](https://github.com/davecheney/httpstat)  可以看到先DNS，然后TCP，然后TLS
+
+SNI（服务器名称指示）是 TLS 协议的一个扩展字段，位于 ClientHello 消息里。当你的浏览器（客户端）试图和服务器建立 HTTPS 连接时，TLS 握手的第一步就是客户端发送 ClientHello。因为此时加密通道尚未建立，这条消息本身是明文的，所以里面包含的 SNI（也就是你要访问的域名）也就完全暴露了。
+
+> 为什么需要 SNI（为什么非发不可）？
+
+一个公网 IP 上常常托管着很多个不同的网站。服务器在收到连接请求时，需要知道客户端到底想访问哪一个，才能返回对应的、正确的 TLS 证书。SNI 就是用来告诉服务器“我要访问的是 example.com”的，这样服务器才能在同一个 IP 上，为不同的域名提供不同的证书。  
+
+> ECH（Encrypted Client Hello，用来解决这个问题
+
+它的思路是把整个 ClientHello（包括里面的真实 SNI）用服务器的公钥加密起来，再在外面套一个只包含“无害”域名的外壳发出去。   
+
+> 但是还没握手成功，客户端怎么会有服务端的公钥呢？  
+
+ECH 依赖一个“带外公钥分发”机制。服务器的 ECH 公钥（以及相关配置，统称 ECHConfig）会提前发布在 DNS 里，具体是放在 HTTPS 或 SVCB 类型的 DNS 记录中，作为一个专门的 ech 参数
+所以流程是这样的：
+1. 你的浏览器要访问 example.com。
+1. 在发起任何 TLS 连接之前，它先做一次 DNS 查询（这一步也得是加密的才可以，例如 DoH 或 DoT），问“example.com 的 HTTPS 记录里有什么”。
+1. DNS 返回结果里就包含了服务器的 ECH 公钥。
+1. 浏览器用这个公钥，把真实的 ClientHello（含真实 SNI）加密，然后才开始 TLS 握手。
+
+> DoH 或者 DoT ，那么dns加密查询这一步又是怎么完成加密的握手呢，也是tls握手？ 这不就死锁了，不停嵌套下去  
+
+关键在于：建立 DoH/DoT 连接时，客户端要连接的 DNS 服务器地址（通常是 IP 地址或已配置的域名），是预先写在系统或浏览器配置里的，不需要再通过 DNS 去查询。  
+以 DoH 为例，你的浏览器或系统在设置里通常直接指定了一个 DoH 服务器的 URL，比如 https://dns.google/dns-query。这个 URL 里的主机名 dns.google 怎么变成 IP 呢？RFC 8484 明确指出了两种引导方式：
+    1. 使用 IP 地址形式的 URI：直接配置 https://8.8.8.8/dns-query 这样的地址，完全绕开域名解析。
+    1. 通过传统 DNS 或其他 DoH 服务器先解析一次：系统可以用之前正常的明文 DNS，或者已经建立好的另一个 DoH 连接，去查询 dns.google 的 IP。这只是一次性的引导查询，不是每次解析都嵌套。
+一旦这个初始的 IP 拿到了，后续的 TLS 握手、建立 HTTPS 连接、以及通过这个连接发送 DNS 查询，就都顺畅了。整个过程是：先用传统方式（或已知 IP）找到加密 DNS 服务器的门，然后敲开门，之后所有 DNS 问题都在门内解决了。
+
+最终链路： 引导（查 dns.google IP）→ 建立 DoH 连接 → 通过 DoH 查询 example.com 的 HTTPS 记录（拿到 ECH 公钥）→ 用公钥加密真实的 ClientHello（含真实 SNI）→ 发起 TLS 连接。
 
 ## HSTS
 > HTTP `Strict Transport Security` 强制让客户端使用HTTPS进行通信 
