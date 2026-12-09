@@ -144,6 +144,8 @@ categories:
 1. Tab Position Options 当前tab右侧打开新tab
 1. Auto Tab Discard 冻结最少使用的tab
 1. Open Last Tab 按最近使用标签切换
+1. Auto Auth [cssnr/auto-auth](https://github.com/cssnr/auto-auth) Basic Auth的情况自动填入，不用每次都弹窗点一次登录
+
 
 ************************
 
