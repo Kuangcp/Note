@@ -57,7 +57,7 @@ categories:
     - 8.7. [chroot](#chroot)
 - 9. [关机/重启](#关机重启)
 
-💠 2026-09-07 00:48:07
+💠 2026-12-08 22:56:57
 ****************************************
 # Linux性能分析和管理
 
@@ -468,7 +468,8 @@ sysstat软件包：sysstat，mpstat vmstat iostat
         - -U 实际用户 RUID 
         - -u 有效用户 EUID
         - u 按用户名和进程号的顺序来显示进程, 多列构成
-    - 根据命令名称查找pid `ps -C sshd` 
+    - 根据命令名称查找pid `ps -C sshd` 或者 `ps u -C sshd` 更多输出列
+    - `ps -p "$(pgrep omp | paste -sd, -)" -o pid,ppid,user,%cpu,%mem,etime,cmd` 先按command找到pid然后范围查询
 
 > 排序 :  
 - `ps aux --sort -pcpu/+pcpu/` 按CPU使用率,进行降序/升序排列  

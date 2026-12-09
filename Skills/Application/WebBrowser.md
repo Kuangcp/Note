@@ -21,7 +21,7 @@ categories:
         - 1.3.2. [插件](#插件)
     - 1.4. [Vivaldi](#vivaldi)
 
-💠 2026-12-05 01:57:43
+💠 2026-12-08 22:56:57
 ****************************************
 # 浏览器
 [neko](https://github.com/m1k1o/neko)`runs in docker and uses WebRTC`
@@ -103,6 +103,10 @@ categories:
 1. `about:processes` 查看tab进程 **Shift + Esc**
 1. [Auto Tab Discard 插件](https://addons.mozilla.org/en-US/firefox/addon/auto-tab-discard/)
 1. `browser.tabs.unloadOnLowMemory` 设置true
+1. browser.low_commit_space_threshold_mb：从 200 改为 1024（1G）。意思是当系统可用提交空间低于 1G 时，就认为进入低内存状态。这比默认的 200MB 宽裕得多。
+1. browser.low_commit_space_threshold_percent：从 5 改为 15 或 20。这意味着当可用内存低于总内存的 15%~20% 时触发。对于一台内存不算特别宽裕的机器，5% 实在太晚了。
+1. browser.tabs.min_inactive_duration_before_unload：默认可能是 5 分钟（300000 毫秒）。
+    - 如果这个时间太长，即便触发了低内存，Firefox 也得等标签“闲置够久”才动手。你可以考虑把它适当调低（比如 120000 即 2 分钟），让它在检测到内存紧张时，能更快地对稍早前不用的标签下手。
 
 *********************
 
