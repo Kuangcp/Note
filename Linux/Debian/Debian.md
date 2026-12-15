@@ -7,34 +7,28 @@ categories:
     - Linux
 ---
 
-**目录 start**
+💠
 
-1. [Debian](#debian)
-    1. [配置](#配置)
-        1. [配置语言环境](#配置语言环境)
-    1. [软件管理](#软件管理)
-        1. [软件源列表](#软件源列表)
-        1. [包管理器](#包管理器)
-        1. [源码编译安装](#源码编译安装)
+- 1. [Debian](#debian)
+    - 1.1. [配置](#配置)
+        - 1.1.1. [配置语言环境](#配置语言环境)
+    - 1.2. [软件管理](#软件管理)
+        - 1.2.1. [软件源列表](#软件源列表)
+        - 1.2.2. [包管理器](#包管理器)
+        - 1.2.3. [源码编译安装](#源码编译安装)
 
-**目录 end**|_2021-02-03 17:25_|
+💠 2026-12-15 10:12:36
 ****************************************
 # Debian 
 > 很古老但是很好用的系统 [官网](https://www.debian.org/index.zh-cn.html)
 
-> [参考: Debian8最小安装](https://www.howtoforge.com/tutorial/debian-8-jessie-minimal-server/)
-- 奇怪的是我在虚拟机里装了好几个好几次装不上, 装完一登录就只有壁纸
-
-_服务器_
-- 2018-04-01 17:19:50 作为服务器系统安装完Debian8.2 85M内存占用 docker 是1.6
-- 2018-04-10 10:35:54 服务器安装Ubuntu16.04 71M内存 docker是1.13
+> [DebianReleases - Debian Wiki](https://wiki.debian.org/DebianReleases)  
 
 ## 配置
 ### 配置语言环境
 1. apt install locales
 2. dpkg-reconfigure locales
 3. 进入选择界面 `zh_CN.UTF-8 UTF-8` 空格选择, 换行 继续
-
 
 ## 软件管理
 ### 软件源列表

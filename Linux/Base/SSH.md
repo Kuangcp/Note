@@ -30,7 +30,7 @@ categories:
 - 3. [Mosh](#mosh)
 - 4. [KCP](#kcp)
 
-💠 2026-12-05 01:57:43
+💠 2026-12-12 00:48:47
 ****************************************
 # SSH
 > Secure Shell 
@@ -120,16 +120,18 @@ _服务器端_
 ## SSH客户端配置
 `~/.ssh/config`
 
-```
-Host aliyun
-    HostName www.ttlsa.com
+```sh
+Host aliyun # 别名
+    HostName {服务器ip}
     Port 22
     User root
-    IdentityFile  ~/.ssh/id_rsa
+    IdentityFile  ~/.ssh/id_rsa # 可以用不同的密钥文件登录不同的目标服务器
     IdentitiesOnly yes
 ```
 
 _参数解释_
+- Host 别名，快速操作
+    - 登录和上传文件更简洁 `ssh aliyun` , `scp run.sh aliyun:/opt/run.sh`
 - HostName 指定登录的主机名或IP地址
 - Port 指定登录的端口号
 - User 登录用户名
@@ -138,8 +140,6 @@ _参数解释_
     - **作用**：防止客户端盲目地把本地 `~/.ssh/` 目录下所有的密钥挨个发给服务器去试（如果试的错误密钥超过服务器上限，服务器会直接拒绝连接并报 `Too many authentication failures` 错误）。
 - PubkeyAuthentication yes ：显式开启公钥认证模式。
 - PasswordAuthentication no ：（可选补充）如果想**彻底禁用密码登录**，只接受 SSH Key 登录，应该使用这个参数。
-
-`ssh aliyun` 即可登录
 
 ### 跳板
 

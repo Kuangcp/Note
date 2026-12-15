@@ -14,9 +14,10 @@ categories:
     - 1.2. [打包可执行Jar](#打包可执行jar)
     - 1.3. [打包War](#打包war)
     - 1.4. [打包Docker镜像](#打包docker镜像)
-        - 1.4.1. [基础镜像的选择](#基础镜像的选择)
-        - 1.4.2. [Dockerfile 声明运行时](#dockerfile-声明运行时)
-            - 1.4.2.1. [容器中Jvm信号及参数接收问题](#容器中jvm信号及参数接收问题)
+        - 1.4.1. [JDK or JRE](#jdk-or-jre)
+        - 1.4.2. [基础镜像的选择](#基础镜像的选择)
+        - 1.4.3. [Dockerfile 声明运行时](#dockerfile-声明运行时)
+            - 1.4.3.1. [容器中Jvm信号及参数接收问题](#容器中jvm信号及参数接收问题)
 - 2. [配置文件](#配置文件)
     - 2.1. [命令行参数](#命令行参数)
 - 3. [安全加固](#安全加固)
@@ -26,7 +27,7 @@ categories:
 - 4. [Tips](#tips)
     - 4.1. [Java在Linux上的时区问题](#java在linux上的时区问题)
 
-💠 2026-09-08 15:26:24
+💠 2026-12-15 11:49:27
 ****************************************
 # 部署运行
 > 传统的可执行jar, war 以及Docker镜像
@@ -77,8 +78,10 @@ _MANIFEST.MF示例_
 
 1. 简要概括: from jdk基础镜像, 将jar 复制进去, 设置好 ENTRYPOINT
 
-> [jib](https://github.com/GoogleContainerTools/jib)
-> - 结合 Maven Gradle 能更方便的构建 Docker镜像
+> [jib](https://github.com/GoogleContainerTools/jib)  结合 Maven Gradle 能更方便的构建 Docker镜像
+
+### JDK or JRE
+JDK 附带调试工具，所以如果部署环境的基础设施（JVM监控）不完善的情况下，使用JDK系列可以用jcmd jmap jstack 分析jvm，更方便定位问题。
 
 ### 基础镜像的选择
 首先是 musl libc(alpine) 和 glibc 两大阵营。
@@ -92,16 +95,30 @@ _MANIFEST.MF示例_
 3. 排查工具极其匮乏（可以通过二次构建镜像解决）：
    当你想线上排查问题时，Alpine 默认连 bash、curl、top都没有，你必须进去现装。
 
-如果不用 Alpine，直接用传统的 ubuntu:latest 镜像又太胖了（动辄 100M+，包含大量无用的音视频驱动、帮助文档），会拉低 CI/CD 部署抽取的效率。
-目前一线大厂和开源社区最推荐以下两种平衡了「性能（glibc）」与「体积（精简）」的黄金发行版：
+如果不用 Alpine，直接用传统的 ubuntu:latest 镜像又太胖了（动辄 100M+，包含大量无用的音视频驱动、帮助文档），会拉低 CI/CD 部署抽取的效率。推荐以下系列：
 
 > 1. Debian-slim 系列（目前行业绝对的主流 ⭐⭐⭐⭐⭐）
-像官方的 OpenJDK 镜像、或者 Spring 官方推荐的 eclipse-temurin 镜像 [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin/tags?name=8-jdk-focal)，现在默认的后缀都是 -debian-slim。
 
 * 核心优势：它是 Debian（Ubuntu 的母体）的官方极简版，去掉了所有不必要的包，但保留了最纯正、高性能的 glibc 库。
-* 体积与性能：镜像大小只有 30MB ~ 40MB 左右。在具备 Alpine 级小体积的同时，拥有 100% 完整的标准 JDK 密码学和垃圾回收性能。
+* 体积与性能：Linux系统镜像大小只有 30MB ~ 40MB 左右。在具备 Alpine 级小体积的同时，拥有 100% 完整的标准 JDK 密码学和垃圾回收性能。
 
-> 2. Google Distroless 镜像（极致安全与性能）
+[BellSoft Liberica](https://hub.docker.com/r/bellsoft/liberica-openjdk-debian)|[liberica-openjdk-debian container images - BellSoft Image Hub](https://images.bell-sw.com/liberica-openjdk-debian/dockerhub/images)    
+Spring 官方推荐发行版 [Dockerfiles :: Spring Boot](https://docs.spring.io/spring-boot/reference/packaging/container-images/dockerfiles.html)。  
+
+原生基于 Debian 构建，且默认预装了 fontconfig 字体库，适合涉及验证码、PDF 或报表渲染的业务。选用JDK版本大概330M，如果有PDF中文渲染问题可以安装fonts-noto-cjk 
+
+注意镜像tag里的cds [AOT Cache :: Spring Boot](https://docs.spring.io/spring-boot/reference/packaging/aot-cache.html#packaging.aot-cache.cds)低版本用cds，高版本用AOT [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483)  
+
+************************
+
+[Amazon Corretto](https://hub.docker.com/_/amazoncorretto)  AWS 官方维护。长期提供安全补丁至 2030 年后，性能调优稳定，适合重度云原生部署。
+
+> 2. eclipse-temurin 社区默认首选
+
+[eclipse-temurin](https://hub.docker.com/_/eclipse-temurin/tags)，需要考虑ubuntu系统代号的维护期
+
+> 3. Google Distroless 镜像（极致安全与性能）
+
 谷歌开源的专为运行程序设计的镜像。
 
 * 核心优势：里面只有你的运行环境（如 Java 8 或 Java 17）和最基础的 glibc 库，甚至连 Shell（/bin/sh）都直接干掉了，从根本上杜绝了黑客入侵和安全漏洞。
@@ -131,6 +148,8 @@ dash对参数扩展的解析极其严苛（JVM参数 报 invalid option -- 'X'�
 > eclipse-temurin debian-focal 系列镜像 默认dash。
 
 `ENTRYPOINT ["/usr/bin/tini", "--", "sh", "-c", "exec java ${OPTS} -jar -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE} /opt/app.jar"]`
+
+这么用法是为了 tini成为1号进程，Java是tini的直接子进程，不用exec的话中间会隔一层sh进程，信号传递会出问题
 
 ************************
 
