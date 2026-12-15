@@ -31,7 +31,6 @@ categories:
     - 3.4. [基础命令](#基础命令)
         - 3.4.1. [prune](#prune)
     - 3.5. [镜像](#镜像)
-        - 3.5.1. [修改已有镜像](#修改已有镜像)
     - 3.6. [容器](#容器)
         - 3.6.1. [ps](#ps)
         - 3.6.2. [create](#create)
@@ -60,7 +59,7 @@ categories:
         - 6.5.1. [overlay](#overlay)
 - 7. [Dockerfile](#dockerfile)
 
-💠 2026-07-09 20:10:35
+💠 2026-12-15 14:04:32
 ****************************************
 # Docker
 > [Official Doc](https://docs.docker.com/) | [docker-cn](www.docker-cn.com)`Docker中国`
@@ -305,16 +304,8 @@ _登录镜像仓库_
 - 上传镜像： `docker push mythos/test:lastest`
 - 删除所有未使用的image `docker image prune --all`
 
-
 - 导出镜像文件：`docker save -o ubuntu.tar  ubuntu:14.04` *注意导出的是无压缩的，最好zip压缩下再传输*
     - 导入镜像文件： `docker load --input ubuntu.tar` 或 `docker load < ubuntu.tar`
-
-### 修改已有镜像
-```ini
-FROM base-image
-RUN xxxxxxx
-ENTRYPOINT ["sh", "-c"]
-```
 
 ************************
 

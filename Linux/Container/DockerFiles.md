@@ -38,17 +38,16 @@ categories:
 - 2. [Practice](#practice)
     - 2.1. [dockerignore文件的使用](#dockerignore文件的使用)
     - 2.2. [Exercises](#exercises)
-        - 2.2.1. [打包最新版git](#打包最新版git)
-        - 2.2.2. [Dockerfile中新建用户](#dockerfile中新建用户)
+    - 2.3. [多语言部署](#多语言部署)
+        - 2.3.1. [Java应用部署](#java应用部署)
 
-💠 2026-09-10 17:32:27
+💠 2026-12-15 14:04:32
 ****************************************
 # Dockerfile
 
 ## 使用入门案例
 - `mkdir test && cd test && touch Dockerfile ` 输入如下文本
 ```Dockerfile
-    #随意写的
     FROM alpine
     MAINTAINER Mythos
     ENV DIRPATH /path
@@ -339,11 +338,12 @@ ARG 指令有生效范围，如果在 FROM 指令之前指定，那么只能用�
 - .dockerignore文件是依据 Go 的 PathMatch 规范来的，使用和.gitignore类似
 
 ## Exercises
-- [alpine构建ssh](/Linux/Docker/alpine/Dockerfile)
 - [docker-wordpress-nginx](https://github.com/eugeneware/docker-wordpress-nginx)
 - [rails-meets-docker](https://github.com/gemnasium/rails-meets-docker)
 
-### 打包最新版git
+> [参考: 在 Docker 上开发应用 - 编写 Dockerfile 的最佳实践](https://blog.csdn.net/kikajack/article/details/79366043) | [英文原文](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
+
+> 打包最新版git
 - 注意其运行环境是容器内，不是宿主机，入口点的命令运行完了就退出了，不能当成宿主机上的git使用，只能说是学习一些操作
     - 所以不可能说在容器中安装软件然后在宿主机上交互运行
 
@@ -360,14 +360,17 @@ ARG 指令有生效范围，如果在 FROM 指令之前指定，那么只能用�
 - 构建镜像`docker build -t git:new .`
 - 将镜像容器化执行命令后自动删除容器`docker run --rm git:new`
 
-### Dockerfile中新建用户
+> Dockerfile中新建用户
+
 ```Dockerfile
     RUN useradd -ms /bin/bash mythos;\
         echo "mythos:jiushi" | chpasswd;
     USER mythos
     WORKDIR /home/mythos
 ```
-**************************
-> [参考: 在 Docker 上开发应用 - 编写 Dockerfile 的最佳实践](https://blog.csdn.net/kikajack/article/details/79366043) | [英文原文](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
 
+## 多语言部署
+> [Container Image Catalog - BellSoft Image Hub](https://images.bell-sw.com/)多种语言的基础镜像  
 
+### Java应用部署
+> [Java Docker 镜像部署](/Java/Basic/JavaDeploy.md#打包docker镜像)

@@ -27,7 +27,7 @@ categories:
 - 4. [Tips](#tips)
     - 4.1. [Java在Linux上的时区问题](#java在linux上的时区问题)
 
-💠 2026-12-15 11:49:27
+💠 2026-12-15 14:04:32
 ****************************************
 # 部署运行
 > 传统的可执行jar, war 以及Docker镜像
@@ -81,7 +81,10 @@ _MANIFEST.MF示例_
 > [jib](https://github.com/GoogleContainerTools/jib)  结合 Maven Gradle 能更方便的构建 Docker镜像
 
 ### JDK or JRE
-JDK 附带调试工具，所以如果部署环境的基础设施（JVM监控）不完善的情况下，使用JDK系列可以用jcmd jmap jstack 分析jvm，更方便定位问题。
+JDK 镜像相较于JRE 附带调试工具。
+
+如果部署环境的基础设施（JVM监控）不完善的情况下，使用JDK系列可以用jcmd jmap jstack 分析jvm，更方便定位问题，通常还会装上 tini curl等工具。  
+如果是为了更严苛的安全审计就只用JRE，镜像小且攻击面小。  
 
 ### 基础镜像的选择
 首先是 musl libc(alpine) 和 glibc 两大阵营。
