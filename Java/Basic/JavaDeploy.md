@@ -27,7 +27,7 @@ categories:
 - 4. [Tips](#tips)
     - 4.1. [Java在Linux上的时区问题](#java在linux上的时区问题)
 
-💠 2026-12-15 10:12:36
+💠 2026-12-15 11:49:27
 ****************************************
 # 部署运行
 > 传统的可执行jar, war 以及Docker镜像
@@ -105,7 +105,8 @@ JDK 附带调试工具，所以如果部署环境的基础设施（JVM监控）�
 [BellSoft Liberica](https://hub.docker.com/r/bellsoft/liberica-openjdk-debian)|[liberica-openjdk-debian container images - BellSoft Image Hub](https://images.bell-sw.com/liberica-openjdk-debian/dockerhub/images)    
 Spring 官方推荐发行版 [Dockerfiles :: Spring Boot](https://docs.spring.io/spring-boot/reference/packaging/container-images/dockerfiles.html)。  
 
-原生基于 Debian 构建，且默认预装了 fontconfig 字体库，适合涉及验证码、PDF 或报表渲染的业务。  
+原生基于 Debian 构建，且默认预装了 fontconfig 字体库，适合涉及验证码、PDF 或报表渲染的业务。选用JDK版本大概330M，如果有PDF中文渲染问题可以安装fonts-noto-cjk 
+
 注意镜像tag里的cds [AOT Cache :: Spring Boot](https://docs.spring.io/spring-boot/reference/packaging/aot-cache.html#packaging.aot-cache.cds)低版本用cds，高版本用AOT [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483)  
 
 ************************
