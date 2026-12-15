@@ -36,13 +36,14 @@ categories:
     - 3.6. [时序数据库](#时序数据库)
 - 4. [嵌入型数据库](#嵌入型数据库)
     - 4.1. [SQLite](#sqlite)
-    - 4.2. [duckdb](#duckdb)
+    - 4.2. [Turso](#turso)
+    - 4.3. [duckdb](#duckdb)
 - 5. [分库分表](#分库分表)
 - 6. [大数据](#大数据)
 - 7. [数据库中间件](#数据库中间件)
 - 8. [图形客户端](#图形客户端)
 
-💠 2026-11-29 22:22:09
+💠 2026-12-15 23:18:32
 ****************************************
 # 数据库
 > [码农翻身:爱炫耀的数据库老头儿](https://mp.weixin.qq.com/s?__biz=MzAxOTc0NzExNg==&mid=2665514001&idx=1&sn=17b72c3e69db6c4277e3045c699b7b6b&chksm=80d67c52b7a1f5446020826841869221873f4578524181384592839d19c4810dc68807117e13&scene=21#wechat_redirect) `事务,undo日志`
@@ -233,6 +234,11 @@ Boyce-Codd Normal Form（巴斯-科德范式）
 - .db 数据文件 
 - .db-wal 是写时日志[WAL](https://www.sqlite.org/wal.html)
 - .db-shm 共享内存文件，只包含临时数据。
+
+## Turso
+> [tursodatabase/turso: A SQL database in Rust: SQLite-compatible, now also speaking Postgres (experimental). The LLVM of databases.](https://github.com/tursodatabase/turso)  
+
+Rust 编写的进程内 SQL 数据库。 Turso 同时也是一台虚拟机。与 SQLite 一样，它把 SQL 编译成这台机器（即 VDBE）的字节码，然后执行字节码。正是这种设计让一个引擎可以承载多种 SQL 方言：SQLite 是第一个也是主要的前端，而 Postgres 现在也拥有了自己的前端，具备自己的方言和线协议（wire protocol）。
 
 ## duckdb
 > [duckdb](https://duckdb.org/)  in-process SQL OLAP Database Management System
