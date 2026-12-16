@@ -57,6 +57,7 @@ categories:
         - 5.4.1. [Frp](#frp)
             - 5.4.1.1. [stcp](#stcp)
             - 5.4.1.2. [xtcp](#xtcp)
+        - 5.4.2. [Gately](#gately)
     - 5.5. [透明代理](#透明代理)
     - 5.6. [应用的代理设置](#应用的代理设置)
         - 5.6.1. [Java](#java)
@@ -76,7 +77,7 @@ categories:
     - 7.1. [移动通信技术规格](#移动通信技术规格)
     - 7.2. [网络延迟](#网络延迟)
 
-💠 2026-08-25 18:04:55
+💠 2026-12-16 19:00:58
 ****************************************
 # 网络
 > [Java 网络](/Java/AdvancedLearning/JavaNetwork.md)  
@@ -647,6 +648,11 @@ bindPort = 10022
 
 当你在访问端执行 ssh -p 10022 user@127.0.0.1 时，frp 会启动内置的 STUN 模块，疯狂尝试 UDP 打洞。一旦成功，两端直接接通，大流量开始在两端家庭宽带间狂飙，完全不吃你服务器的带宽。  
 遇到极端网络（如对称 NAT）时：如果两端的路由器都是对称型 NAT，UDP 探测包会被强行挡住导致打洞超时。此时本地的 frpc 会在几百毫秒内无感触发 fallbackTo 规则，自动将 10022 端口绑定到 secret_ssh_stcp_visitor 上，数据立刻改走你的公网服务器做安全中转。  
+
+### Gately
+> [wangwanjie/gately: Self-hosted gateway with a web UI: reverse proxy, automatic HTTPS, DDNS, NAT traversal, WAF and fail2ban-style bans in one binary.](https://github.com/wangwanjie/gately)  
+
+缝合 frp，nginx，acme证书管理，WAF，STUN
 
 ## 透明代理
 > 客户端根本不需要知道有代理服务器的存在，它改变你的 request fields（报文），并会传送客户端真实IP给服务端，多用于路由器的NAT转发中
