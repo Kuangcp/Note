@@ -58,6 +58,8 @@ categories:
             - 5.4.1.1. [stcp](#stcp)
             - 5.4.1.2. [xtcp](#xtcp)
         - 5.4.2. [Gately](#gately)
+        - 5.4.3. [NetBird](#netbird)
+        - 5.4.4. [EasyTier](#easytier)
     - 5.5. [透明代理](#透明代理)
     - 5.6. [应用的代理设置](#应用的代理设置)
         - 5.6.1. [Java](#java)
@@ -77,7 +79,7 @@ categories:
     - 7.1. [移动通信技术规格](#移动通信技术规格)
     - 7.2. [网络延迟](#网络延迟)
 
-💠 2026-12-17 18:47:07
+💠 2026-12-18 02:14:25
 ****************************************
 # 网络
 > [Java 网络](/Java/AdvancedLearning/JavaNetwork.md)  
@@ -654,6 +656,12 @@ bindPort = 10022
 > [wangwanjie/gately: Self-hosted gateway with a web UI: reverse proxy, automatic HTTPS, DDNS, NAT traversal, WAF and fail2ban-style bans in one binary.](https://github.com/wangwanjie/gately)  
 
 缝合 frp，nginx，acme证书管理，WAF，STUN
+
+### NetBird
+> [netbirdio/netbird: NetBird securely connects people, machines and AI agents across any network with one identity-based Zero Trust platform. Powered by peer-to-peer WireGuard®](https://github.com/netbirdio/netbird)  
+
+### EasyTier
+> [EasyTier/EasyTier: A simple, decentralized mesh VPN with WireGuard support.](https://github.com/EasyTier/EasyTier)  
 
 ## 透明代理
 > 客户端根本不需要知道有代理服务器的存在，它改变你的 request fields（报文），并会传送客户端真实IP给服务端，多用于路由器的NAT转发中
