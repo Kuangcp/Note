@@ -79,7 +79,7 @@ categories:
     - 8.2. [gitattributes](#gitattributes)
 - 9. [自定义插件](#自定义插件)
 
-💠 2026-11-27 16:50:44
+💠 2026-12-17 18:47:07
 ****************************************
 
 # Git基础
@@ -191,17 +191,17 @@ Shallow Clone： `git clone --depth n URL` 克隆的本地仓库
 > 转为完整库的方案：
 
 1. `git fetch --unshallow` 转换为完整仓库
-2. 补全历史提交 `git remote set-branches origin '*'` 然后 `git pull` 就会拉取最新所有分支成为可正常checkout的仓库，但仍旧残缺
-3. 篡改初始提交，丢弃残缺提交前的提交历史
-   - 残缺库的第一个提交会有一个 `graft`的标记
-   - START_COMMIT=$(git rev-list master|tail -n 1)
-   - git checkout --orphan temp_branch
-   - git commit -m "Initial commit"
-   - git rebase --onto temp_branch $START_COMMIT master
-   - 此时第一个提交hash变化了，graft也消失了，这个提交就成了正常的原始提交
-   - 但是注意这个问题：假如master分支做了以上操作，其他同样是残缺提交作为第一个提交的分支（例如dev分支）会无法merge和rebase，push 即已作废，无法修复。 所以需要找一个有最完整提交的分支执行以上操作，然后作废其他同源分支。
-   - 如果其他分支（feature/xxx-1.0）都是残缺提交节点后创建的，那就不受影响，因为 git merge-base 会检查到两个分支的祖先节点是一致的，能正常merge和push。
-4. 简单粗暴：删除 .git 目录，从头开始
+2. 补全历史提交 `git remote set-branches origin '*'` 然后 `git pull` 就会拉取最新所有分支成为可正常checkout的仓库
+
+> 篡改初始提交，丢弃残缺提交前的提交历史
+ - 残缺库的第一个提交会有一个 `graft`的标记
+ - START_COMMIT=$(git rev-list master|tail -n 1)
+ - git checkout --orphan temp_branch
+ - git commit -m "Initial commit"
+ - git rebase --onto temp_branch $START_COMMIT master
+ - 此时第一个提交hash变化了，graft也消失了，这个提交就成了正常的原始提交
+ - 但是注意这个问题：假如master分支做了以上操作，其他同样是残缺提交作为第一个提交的分支（例如dev分支）会无法merge和rebase，push 即已作废，无法修复。 所以需要找一个有最完整提交的分支执行以上操作，然后作废其他同源分支。
+ - 如果其他分支（feature/xxx-1.0）都是残缺提交节点后创建的，那就不受影响，因为 git merge-base 会检查到两个分支的祖先节点是一致的，能正常merge和push。
 
 ### sparse checkout 稀疏检出
 

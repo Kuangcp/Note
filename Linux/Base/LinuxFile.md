@@ -71,7 +71,7 @@ categories:
     - 6.2. [善用alias](#善用alias)
     - 6.3. [desktop文件](#desktop文件)
 
-💠 2026-11-09 00:13:24
+💠 2026-12-17 18:47:07
 ****************************************
 
 # IO
@@ -525,7 +525,37 @@ FUSE于Linux 2.6.14内核版本开始被官方支持，其设计理念源自LUFS
 
 ### truncate 
 
-创建一个 5G 全0文件 `truncate -s 5G test.file`
+创建一个 5G 全0文件 `truncate -s 5G test.file` 注意：它创建的是稀疏文件（sparse file），不是真的写入 5G 个零。
+- ls -lh test.file      # 显示 5G
+- du -h test.file       # 实际磁盘占用通常是 0 或 4K
+
+- 真分配并写零，慢 dd if=/dev/zero of=test.file bs=1M count=5120
+- 真分配块但不一定写零，快 fallocate -l 5G test.file
+
+> 截断一个进程持有的超大日志文件，但是保留部分日志（可选）
+
+- 先把末尾 10000 行导出到临时文件 tail -n 10000 /usr/local/apisix/logs/access.log > /tmp/access_tail.log
+- 截断原文件 `truncate -s 0 /usr/local/apisix/logs/access.log` 关键一步
+- 把保留的末尾内容写回（此时原文件为空，顺序不会乱） cat /tmp/access_tail.log >> /usr/local/apisix/logs/access.log
+
+如果保险起见的话，还可以先找这个日志文件的句柄模式。 lsof xxx.log 看 FD 列附近是否有 a（append）
+
+> 非 append 模式的写入者会带来风险：
+
+风险一：写入偏移量不重置，产生空洞文件  
+
+如果进程以 O_WRONLY 或 O_RDWR 打开文件，但没有 O_APPEND，它会维护自己的文件偏移量。truncate -s 0 把文件大小归零，但进程手里的偏移量还是旧值（比如 13G）。下一次写入时，内核会把数据写到偏移量 13G 的位置，中间 0 到 13G 的区域变成空洞。
+
+风险二：写入失败或数据错乱
+
+某些情况下，非 append 写入者截断后继续写，可能触发 SIGBUS 或写入错误（取决于文件系统和映射方式）。如果是 mmap 方式写日志，截断后访问映射区域会直接 SIGBUS，进程崩溃。Nginx/APISIX 的 access log 是 write() 系统调用，不是 mmap，所以这个风险较低，但其他日志采集器或自定义写入者有可能。
+
+风险三：多写入者偏移不一致
+
+如果还有别的进程以非 append 方式写同一个文件，截断后各写入者的偏移量不同，日志会互相覆盖或错位。
+
+**只读进程不受影响**  
+grep、tail -f、cat 这类只读打开的文件，截断后它们读到的就是空文件或新内容。tail -f 可能停止输出新行（取决于 coreutils 版本），但不会造成数据损坏或空间不释放。
 
 ### mount
 - `mount [options] [source] [directory] `

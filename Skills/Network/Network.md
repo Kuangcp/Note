@@ -77,7 +77,7 @@ categories:
     - 7.1. [移动通信技术规格](#移动通信技术规格)
     - 7.2. [网络延迟](#网络延迟)
 
-💠 2026-12-16 19:00:58
+💠 2026-12-17 18:47:07
 ****************************************
 # 网络
 > [Java 网络](/Java/AdvancedLearning/JavaNetwork.md)  
@@ -547,6 +547,7 @@ function FindProxyForURL(url, host) {
 简单的用法是 [SSH 隧道](/Linux/Base/SSH.md#ssh-tunnel)
 
 > [orbien-org/orbien](https://github.com/orbien-org/orbien)  
+> [juanfont/headscale: An open source, self-hosted implementation of the Tailscale control server](https://github.com/juanfont/headscale)TailScale开源平替  
 
 ### Frp
 

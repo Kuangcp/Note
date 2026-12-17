@@ -27,7 +27,7 @@ categories:
 - 6. [反编译](#反编译)
 - 7. [热部署](#热部署)
 
-💠 2026-06-28 18:20:23
+💠 2026-12-17 18:47:07
 ****************************************
 # 字节码以及类加载
 > [相关示例代码](https://github.com/Kuangcp/JavaBase/tree/master/class) 
@@ -81,16 +81,16 @@ categories:
 
 ## 字节码相关框架
 > [Apache bcel](http://commons.apache.org/proper/commons-bcel/index.html)  
+> [bytemanproject/byteman: Byteman Project main repo](https://github.com/bytemanproject/byteman) | [Byteman Homepage · JBoss Community](https://byteman.jboss.org/)  
+> [raphw/byte-buddy: Runtime code generation for the Java virtual machine.](https://github.com/raphw/byte-buddy)  
 
-asm
+> asm  
 
 使用场景：
 - Java Lambda表达式
 - Arthas
 
 javassist
-
-> [raphw/byte-buddy: Runtime code generation for the Java virtual machine.](https://github.com/raphw/byte-buddy)  
 
 > [后端 - 打开java语言世界通往字节码世界的大门——ASM字节码操作类库 - 京东云技术新知 - SegmentFault 思否](https://segmentfault.com/a/1190000044621732)  
 
