@@ -14,6 +14,7 @@ categories:
     - 2.2. [编译安装](#编译安装)
 - 3. [配置](#配置)
     - 3.1. [个人配置](#个人配置)
+        - 3.1.1. [开启panel日志记录](#开启panel日志记录)
     - 3.2. [键绑定](#键绑定)
 - 4. [TPM插件管理](#tpm插件管理)
     - 4.1. [tmux-resurrect](#tmux-resurrect)
@@ -22,7 +23,7 @@ categories:
 - 5. [Advanced](#advanced)
 - 6. [Tips](#tips)
 
-💠 2026-05-26 11:01:50
+💠 2026-12-18 17:18:50
 ****************************************
 # Tmux
 > [Arch wiki: tmux](https://wiki.archlinux.org/index.php/Tmux_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
@@ -99,6 +100,78 @@ categories:
 
 1. 按住Shift即可照常使用鼠标选中文本
 1. 在顶部或底部的tab列表区域可用滚轮快速切换tab
+
+*******************
+### 开启panel日志记录
+
+```conf
+# 设置大的话 tmux内存占用会高
+set -g history-limit 3000
+# 需要手动建好目录 mkdir -p ~/.cache/tmux/logs 
+# 利用新建的时候追加hook来将历史保存到日志文件，所以新建的panel才会生效
+set-hook -g after-new-window 'pipe-pane -o "exec cat >>$HOME/.cache/tmux/logs/#{session_name}-#{window_index}-#{pane_index}.log"'
+set-hook -g after-split-window 'pipe-pane -o "exec cat >>$HOME/.cache/tmux/logs/#{session_name}-#{window_index}-#{pane_index}.log"'
+```
+
+使用cli的 coding agent 又想保留多点日志，所以就配置将panel的内容保存到log文件里，但是还需要配和 logrotate 防止日志占用无限增长。
+
+**配置 logrotate**
+
+在 `~/.config/logrotate/` 或直接用 `sudo` 在 `/etc/logrotate.d/` 下建一个配置文件（推荐用户级目录，避免权限问题）：
+
+```bash
+mkdir -p ~/.config/logrotate
+```
+
+写入 `~/.config/logrotate/tmux`：
+
+```text
+/home/xxx/.cache/tmux/logs/*.log {
+    size 50M
+    rotate 5
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}
+```
+
+关键参数解释：
+
+*   **`size 50M`**：单个日志文件超过 50MB 就触发轮转。你可以根据磁盘空间调整，比如 `100M` 或 `20M`。
+*   **`rotate 5`**：最多保留 5 份归档（加上当前正在写的，总共 6 个文件）。旧归档会被自动删除。
+*   **`compress` + `delaycompress`**：归档时用 gzip 压缩，节省磁盘。`delaycompress` 让最近一份归档暂不压缩，方便你快速查看刚刚滚动的日志。
+*   **`copytruncate`**：**这是关键**。它先复制当前日志文件，然后把原文件截断为 0。`cat >>` 的写入句柄仍然指向原文件，所以会继续往同一个路径追加，不会丢日志（极小时间窗口内可能有极少量丢失，对 tmux 输出溯源影响可忽略）。
+
+**定时执行**
+
+`logrotate` 通常由系统的 cron 或 systemd timer 每天触发一次，但**按大小轮转需要更频繁的检查**。可以加一个用户级 cron 任务，每小时检查一次：
+
+```bash
+crontab -e
+# 然后加入
+0 * * * * /usr/sbin/logrotate -s ~/.cache/logrotate.status ~/.config/logrotate/tmux
+```
+
+* `-s ~/.cache/logrotate.status`：指定状态文件，记录上次轮转信息，避免和系统级 logrotate 冲突。
+
+**验证配置**
+
+先干跑（debug 模式）确认语法和匹配路径正确：
+
+```bash
+logrotate -d ~/.config/logrotate/tmux
+```
+
+确认输出里显示会处理 `~/.cache/tmux/logs/` 下的 `.log` 文件，且没有报错。然后可以强制跑一次看看效果（跑的时候需要手动指定 -s 否则会用系统级别/var/lib/logrotate.status 然后报错没权限）
+并且注意 -f 参数会 忽略所有触发条件，无条件执行一次轮转，不管文件多大。
+
+```bash
+logrotate -f -s ~/.cache/logrotate.status ~/.config/logrotate/tmux
+```
+
+之后 `ls -lh ~/.cache/tmux/logs/` 应该能看到原文件被截断变小，同时出现类似 `xxx.log.1` 的归档文件。
 
 ************************
 
