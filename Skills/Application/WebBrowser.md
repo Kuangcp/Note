@@ -21,7 +21,7 @@ categories:
         - 1.3.2. [插件](#插件)
     - 1.4. [Vivaldi](#vivaldi)
 
-💠 2026-12-08 22:56:57
+💠 2026-12-22 00:12:11
 ****************************************
 # 浏览器
 [neko](https://github.com/m1k1o/neko)`runs in docker and uses WebRTC`
@@ -86,7 +86,7 @@ categories:
 1. 移除插件签名验证限制 `xpinstall.signatures.required` 设置为false
 1. 网页重定向次数限制 默认 20 `network.http.redirection-limit` 设置为0就禁止了网页的重定向
 1. 低内存时卸载tab `browser.tabs.unloadOnLowMemory`
-
+1. browser.sessionstore.interval 调大到 300000 ，标签页多的时候降低磁盘写入压力
 
 ### 使用
 1. 地址栏 `@bing @baidu...` 即可使用指定的搜索引擎进行搜索
@@ -107,6 +107,9 @@ categories:
 1. browser.low_commit_space_threshold_percent：从 5 改为 15 或 20。这意味着当可用内存低于总内存的 15%~20% 时触发。对于一台内存不算特别宽裕的机器，5% 实在太晚了。
 1. browser.tabs.min_inactive_duration_before_unload：默认可能是 5 分钟（300000 毫秒）。
     - 如果这个时间太长，即便触发了低内存，Firefox 也得等标签“闲置够久”才动手。你可以考虑把它适当调低（比如 120000 即 2 分钟），让它在检测到内存紧张时，能更快地对稍早前不用的标签下手。
+
+> 标签页清理
+- 可以让ai代劳，按时间清理不用的标签，即LRU策略
 
 *********************
 

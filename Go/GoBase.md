@@ -25,11 +25,6 @@ categories:
         - 1.1.5. [现存问题](#现存问题)
             - 1.1.5.1. [多模块大项目管理（类似Java）](#多模块大项目管理类似java)
             - 1.1.5.2. [Fork 包并修改 API 的问题](#fork-包并修改-api-的问题)
-                - 1.1.5.2.1. [1. replace —— 最简单有效的方案](#1-replace-——-最简单有效的方案)
-                - 1.1.5.2.2. [2. Workspace —— 团队协作的最佳实践](#2-workspace-——-团队协作的最佳实践)
-                - 1.1.5.2.3. [3. Private Proxy + GOAUTH（Go 1.24 新增）](#3-private-proxy--goauthgo-124-新增)
-                - 1.1.5.2.4. [4. 老 Hack 方案（仅作了解，不推荐）](#4-老-hack-方案仅作了解不推荐)
-            - 1.1.5.3. [总结建议](#总结建议)
         - 1.1.6. [模板项目初始化](#模板项目初始化)
     - 1.2. [数据类型](#数据类型)
         - 1.2.1. [string](#string)
@@ -58,6 +53,7 @@ categories:
         - 1.7.1. [JSON](#json)
 - 2. [应用](#应用)
     - 2.1. [文件操作](#文件操作)
+        - 2.1.1. [Office](#office)
     - 2.2. [http](#http)
     - 2.3. [Test](#test)
     - 2.4. [Debug](#debug)
@@ -69,7 +65,7 @@ categories:
 - 4. [Tips](#tips)
     - 4.1. [通过字符串调用指定函数](#通过字符串调用指定函数)
 
-💠 2026-11-09 16:17:45
+💠 2026-12-22 00:12:11
 ****************************************
 # Go
 
@@ -420,7 +416,7 @@ my-big-project/
 
 **推荐方案详解：**
 
-##### 1. replace —— 最简单有效的方案
+> 1. replace —— 最简单有效的方案
 
 在**依赖方**的 go.mod 中添加 replace，直接指向你的 fork 仓库或分支：
 
@@ -442,7 +438,7 @@ replace github.com/some/lib => ../lib-fork
 
 > **注意**：replace 不需要修改原始仓库的任何代码！这是最重要的点。
 
-##### 2. Workspace —— 团队协作的最佳实践
+> 2. Workspace —— 团队协作的最佳实践
 
 在项目根目录使用 workspace 统一管理：
 
@@ -472,7 +468,7 @@ Workspace 的优势：
 - 本地代码优先编译
 - 跨模块跳转方便
 
-##### 3. Private Proxy + GOAUTH（Go 1.24 新增）
+> 3. Private Proxy + GOAUTH（Go 1.24 新增）
 
 Go 1.24 引入了 `GOAUTH` 环境变量和新的认证机制，用于私有模块 fetch 的场景。
 
@@ -500,28 +496,7 @@ curl -H "Authorization: Bearer <token>" $GOPROXY/go.sum/dbsum
 
 GOAUTH 提供了更灵活的认证方式，不再局限于 basic auth 或 token。
 
-##### 4. 老 Hack 方案（仅作了解，不推荐）
-
-> ⚠️ **警告**：以下是 Go 早期社区流传的做法，现在有更好的替代方案。
-
-```go
-// 1. 把模块名字改成你自己的仓库（必须改，否则 go install 认不出来）
-module ://github.com/mycompany/some-lib-fork
-
-// 2. 加一行 replace，把代码里所有依然写着 original 的旧 import 强行纠正
-replace github.com/original/some-lib => ./
-```
-
-**为什么不推荐了？**
-- 每次同步上游需要手动处理冲突
-- `replace` 不能递归修正传递依赖中的 import
-- `go mod tidy` 可能会重置你的修改
-- 协作时其他人不知道要改什么
-- 容易被误提交到 upstream repo
-
----
-
-#### 总结建议
+> 总结建议
 
 | 场景 | 推荐方案 |
 |------|----------|
@@ -855,7 +830,11 @@ func walkfunc(path string, info os.FileInfo, err error) error {
 }
 ```
 
-## http 
+### Office
+> [gotenberg/gotenberg: A developer-friendly API for converting many document formats into PDF files, and more!](https://github.com/gotenberg/gotenberg)  
+
+
+## http
 > [优化 golang net/http client 客户端存在的性能瓶颈](https://xiaorui.cc/archives/5577)`http.Client 中 Transport对于连接池使用的锁太多`
 
 > [req](https://github.com/imroc/req)  
