@@ -231,7 +231,7 @@ ENTRYPOINT ["/usr/bin/tini", "--"]
 > 通过 daemon 能下拉提交代码, nginx 能在线浏览文件
 
 ### Gitea
-- [docker 安装 gitea](https://docs.gitea.io/en-us/install-with-docker/) `gitea是一个自助git服务，基于git`
+- [docker 安装 gitea](https://docs.gitea.com/installation/install-with-docker) `gitea是一个自助git服务，基于git`
     - [中文版](https://docs.gitea.io/zh-cn/install-with-docker/)
 - [gitea配置文件说明](https://docs.gitea.io/zh-cn/config-cheat-sheet/)
 
