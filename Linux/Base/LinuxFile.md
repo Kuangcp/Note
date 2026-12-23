@@ -71,7 +71,7 @@ categories:
     - 6.2. [善用alias](#善用alias)
     - 6.3. [desktop文件](#desktop文件)
 
-💠 2026-12-17 18:47:07
+💠 2026-12-22 16:08:57
 ****************************************
 
 # IO
@@ -400,6 +400,7 @@ export LANG="zh_CN.UTF-8"
 > smartmontools 
 - 检测健康状况 `smartctl -Hc /dev/sda9`
 - 查看全部信息 `smartctl -a /dev/sda`
+  - `Total_LBAs_Written` 累计写入量，再结合每日大致的写入量，即可预估SSD的理论剩余写入寿命
 
 ## 文件系统
 > [参考: Linux 文件系统剖析](https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/index.htmlQ)
