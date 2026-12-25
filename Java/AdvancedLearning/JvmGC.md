@@ -40,7 +40,7 @@ categories:
     - 4.11. [Epsilon](#epsilon)
 - 5. [最佳实践](#最佳实践)
 
-💠 2026-08-28 21:21:28
+💠 2026-12-25 09:54:53
 ****************************************
 # GC
 > Java Garbage Collection
@@ -496,7 +496,7 @@ CMS进入 full GC 的情况是并发收集模式跟不上应用分配内存的�
 - [JEP 346: 内存自动返还](https://openjdk.org/jeps/346)`JDK12发布`
     - G1在12之前只有在full GC或者concurrent cycle（并发处理周期）的时候才会归还内存，由于这两个场景都是G1极力避免的，因此在大多数场景下可能不会及时归还committed Java heap memory给操作系统。除非有外部强制触发Full GC。
     - 在使用云平台的容器环境中，这种不利之处特别明显。例如一个JVM最大堆3G，当前使用到了2G，实际FullGC回收后只有500M 但是一直没达到FullGC条件，所以一直占用着1G多的内存
-- [JEP 307: Parallel Full GC for G1](https://openjdk.org/jeps/307) JDK1.8时FullGC是单线程的， JDK10开始支持并行
+- [JEP 307: Parallel Full GC for G1](https://openjdk.org/jeps/307) **JDK1.8时FullGC是单线程的**， JDK10开始支持并行
 
 > 字符串常量池去重 特性(8u20引入)  [UseStringDeduplication - 优缺点](https://gceasy.ycrash.cn/gc-recommendations/stringdeduplication-solution.jsp)
 - `-XX:+UseStringDeduplication` 适用于大量相似字符串的场景降低内存占用，但会增加GC负担，默认不开启
@@ -689,4 +689,11 @@ Shenandoah 因为在运行时加入了读写屏障，会额外消耗大约 5% ~ 
 # 最佳实践
 [Choosing a GC Algorithm in Java](https://www.baeldung.com/java-choosing-gc-algorithm)  
 [Tuning Garbage Collection with Oracle JDK](https://docs.oracle.com/cd/E55119_01/doc.71/e55122/cnf_jvmgc.htm#WSEAD414)  
+
+> JDK8
+
+- **优先选 ParallelGC**：堆较小（比如 1G～2G 左右）、离线任务/批处理/对偶发停顿不敏感的后台服务、或者你不想折腾 G1 调优。
+- **用 G1**：堆更大（比如 4G 以上）、更看重尾延迟平稳，且能做到 **禁掉无意义的 `System.gc()`**（配合 `-XX:+ExplicitGCInvokesConcurrent`）、控制大对象分配。 
+  - 真正风险在于**退化成本极高**：一旦并发跟不上（比如分配速率突增、碎片化、或者手动 `jcmd GC.run`），就会直接掉进单线程 Full GC 的深坑
+- **弃用** CMS 在 JDK 8 也很常见 很多老服务用 CMS 换取更短的停顿，但代价是**内存碎片**；一旦碎片整理失败触发 Concurrent Mode Failure，同样会退化成单线程 Serial Old
 
