@@ -16,8 +16,9 @@ categories:
     - 1.4. [打包Docker镜像](#打包docker镜像)
         - 1.4.1. [JDK or JRE](#jdk-or-jre)
         - 1.4.2. [基础镜像的选择](#基础镜像的选择)
-        - 1.4.3. [Dockerfile 声明运行时](#dockerfile-声明运行时)
+        - 1.4.3. [Dockerfile](#dockerfile)
             - 1.4.3.1. [容器中Jvm信号及参数接收问题](#容器中jvm信号及参数接收问题)
+        - 1.4.4. [Dockerfile最佳实践](#dockerfile最佳实践)
 - 2. [配置文件](#配置文件)
     - 2.1. [命令行参数](#命令行参数)
 - 3. [安全加固](#安全加固)
@@ -27,7 +28,7 @@ categories:
 - 4. [Tips](#tips)
     - 4.1. [Java在Linux上的时区问题](#java在linux上的时区问题)
 
-💠 2026-12-15 14:04:32
+💠 2026-12-25 10:21:06
 ****************************************
 # 部署运行
 > 传统的可执行jar, war 以及Docker镜像
@@ -129,7 +130,13 @@ Spring 官方推荐发行版 [Dockerfiles :: Spring Boot](https://docs.spring.io
 
 - [内存管理区别](/Linux/Base/LinuxBase.md#内存管理)
 
-### Dockerfile 声明运行时
+### Dockerfile
+必备工具包
+
+- procps：ps、top、free（看进程和内存必备）
+- curl / wget：接口健康检查、下载工具
+- net-tools 或 iproute2：netstat 或 ss（查端口连接状态）
+- less：看大日志文件（less 尤其适合翻几百 MB 的 GC 日志）
 
 #### 容器中Jvm信号及参数接收问题
 需要避免Java进程为容器中的1号进程，因为会带来很多问题，包括但不限：
@@ -141,7 +148,7 @@ Spring 官方推荐发行版 [Dockerfiles :: Spring Boot](https://docs.spring.io
 可以通过 tini 来解决问题， 但是需要注意使用不同基础镜像时 各个shell的默认行为差异。
 > alpine 系列 默认ash
 
-`ENTRYPOINT /sbin/tini java ${OPTS} -jar -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE} /opt/app.jar`
+`ENTRYPOINT /sbin/tini java ${OPTS} -jar /opt/app.jar`
 
 可以发现ash很简洁，因为exec自动优化（单命令，无管道无分号无逻辑与）会自动追加 exec。如果继续按这个写法，在换了dash作为默认shell的镜像时会报错：  
 dash对参数扩展的解析极其严苛（JVM参数 报 invalid option -- 'X'）：dash 在宏展开替换 ${OPTS} 的时候，如果外面没有硬性的中括号 [] 数组保护，它在切分字符串空格时，由于它不支持 ash 的某些非标准语法扩展，会产生错误的参数边界划分，从而导致 -Xms 被当成 tini 自己的参数传了过去，引发报错。
@@ -150,9 +157,75 @@ dash对参数扩展的解析极其严苛（JVM参数 报 invalid option -- 'X'�
 
 > eclipse-temurin debian-focal 系列镜像 默认dash。
 
-`ENTRYPOINT ["/usr/bin/tini", "--", "sh", "-c", "exec java ${OPTS} -jar -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE} /opt/app.jar"]`
+`ENTRYPOINT ["/usr/bin/tini", "--", "sh", "-c", "exec java ${OPTS} -jar /opt/app.jar"]`
 
 这么用法是为了 tini成为1号进程，Java是tini的直接子进程，不用exec的话中间会隔一层sh进程，信号传递会出问题
+
+### Dockerfile最佳实践
+非root用户，tini启动
+
+```dockerfile
+FROM bellsoft/liberica-openjdk-debian:8u514
+
+ENV TZ=Asia/Shanghai
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# 什么时候才需要加 fontconfig fonts-dejavu-core fonts-noto-cjk ：PDF→图片栅格化（PDFRenderer）、图片加水印/画文字（Graphics2D + 中文 Font）、JFreeChart/服务端图表导出、Excel→PDF。届时光加 fonts-noto-cjk 即可，fontconfig 已在基础镜像。
+# 安装 基础工具和调试工具
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    tini \
+    less \
+    procps \
+    iproute2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# 创建非 root 用户运行应用（提升容器安全性）
+RUN groupadd -r appgroup && useradd -r -g appgroup -s /sbin/nologin appuser
+
+WORKDIR /app
+# 拷贝 jar 包时直接赋予 appuser 权限
+COPY --chown=appuser:appgroup target/*.jar /app/app.jar
+
+USER appuser
+
+# Springboot会读取 SPRING_PROFILES_ACTIVE 环境变量，所以无需显示设置
+ENTRYPOINT ["/usr/bin/tini", "--", "sh", "-c", "exec java ${OPTS} -jar /app/app.jar"]
+```
+
+> 有些人可能推荐这种分层的写法，但是这会有个致命的问题：环境变量没法传递
+
+```dockerfile
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["java", "-jar", "/app/app.jar"]
+```
+
+> 然后如果基建没处理好,挂载卷存在属主权限问题的话，就退而用root用户版本吧
+
+```dockerfile
+FROM bellsoft/liberica-openjdk-debian:8u514
+
+ENV TZ=Asia/Shanghai
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# 什么时候才需要加 fontconfig fonts-dejavu-core fonts-noto-cjk ：PDF→图片栅格化（PDFRenderer）、图片加水印/画文字（Graphics2D + 中文 Font）、JFreeChart/服务端图表导出、Excel→PDF。届时光加 fonts-noto-cjk 即可，fontconfig 已在基础镜像。
+# 安装 基础工具和调试工具
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    tini \
+    less \
+    procps \
+    iproute2 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY target/*.jar /app/app.jar
+
+USER appuser
+
+# Springboot会读取 SPRING_PROFILES_ACTIVE 环境变量，所以无需显示设置
+ENTRYPOINT ["/usr/bin/tini", "--", "sh", "-c", "exec java ${OPTS} -jar /app/app.jar"]
+```
 
 ************************
 
