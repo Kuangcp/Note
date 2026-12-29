@@ -42,7 +42,7 @@ categories:
     - 6.6. [IBM Heap Analyzer](#ibm-heap-analyzer)
     - 6.7. [IntelliJ IDEA](#intellij-idea)
 
-💠 2026-01-27 19:13:38
+💠 2026-12-29 10:39:27
 ****************************************
 
 # JVM 监控&诊断
@@ -213,9 +213,10 @@ categories:
 > [OpenJDK11 jstack output explanation](https://stackoverflow.com/questions/76476637/openjdk11-jstack-output-explanation)  
 > [How to Analyze Java Thread Dumps](https://dzone.com/articles/how-analyze-java-thread-dumps)  
 
-扩展：通过在短时间内多次获取stack分析出 活锁，死循环，死锁等问题点，但是通常这类问题只能通过修复代码并重启解决，无法热修复
+- 通过在短时间内多次获取stack,对比分析出 活锁，死循环，死锁等问题点，但是通常这类问题只能通过修复代码并重启解决，无法热修复
+- 如果目标环境没有JDK，只有JRE，那么还可以 通过 kill -3 pid 来获取线程栈，但是这些内容只会输出到进程的stdout
 
-快速分析
+*快速分析 工具站点*
 
 > [jstack.review - Java Thread Dump Analyzer](https://jstack.review)`支持多份jstack对比`  
 > [threaddump-analyzer](https://github.com/spotify/threaddump-analyzer)
@@ -247,9 +248,9 @@ _command_
     | GC.run                      | 触发一次Full GC
     | GC.heap_info                | 查看堆使用统计
     | GC.class_histogram -all     | 类实例统计 
-    | GC.heap_dump -all filename  | 创建所有对象的dump
+    | GC.heap_dump -all filename  | 创建对象dump
     | GC.finalizer_info           | finalization 队列信息
-    - 参数 `-all` 全部对象，如果去除该参数，将**触发Full GC**来找到所有存活对象
+    - 以上的参数 `-all` 意为全部对象，如果去除该参数，将**触发Full GC**来找到所有存活对象
 
 - JFR 
     - JFR.start 会输出提示信息
