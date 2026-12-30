@@ -42,7 +42,7 @@ categories:
     - 6.6. [IBM Heap Analyzer](#ibm-heap-analyzer)
     - 6.7. [IntelliJ IDEA](#intellij-idea)
 
-💠 2026-12-29 10:39:27
+💠 2026-12-30 16:52:17
 ****************************************
 
 # JVM 监控&诊断
@@ -367,7 +367,8 @@ S-J14-NEO_PENG#890808-1jqjtz91lywcp9#23624
 ************************
 
 ## MAT
-> Memory Analyzer tool(MAT) | [Official Site](http://www.eclipse.org/mat/) | [download](https://eclipse.dev/mat/downloads.php)
+> Memory Analyzer tool(MAT) | [Official Site](http://www.eclipse.org/mat/) | [download](https://eclipse.dev/mat/downloads.php)  
+> [eclipse-mat/mat: The Eclipse Memory Analyzer is a fast and feature-rich Java heap dump analyzer that helps you find memory leaks and reduce memory consumption.](https://github.com/eclipse-mat/mat)  
 
 > [参考: JAVA Shallow heap & Retained heap](http://www.cnblogs.com/lipeineng/p/5824799.html)  
 > [参考:  利用MAT分析JVM内存问题，从入门到精通](https://www.cnblogs.com/javaadu/p/11161380.html)  

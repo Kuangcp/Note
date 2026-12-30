@@ -6,16 +6,16 @@ categories:
     - Java
 ---
 
-**目录 start**
+💠
 
-1. [Java11](#java11)
-    1. [安装配置](#安装配置)
-        1. [Linux](#linux)
-    1. [新特性](#新特性)
-        1. [ZGC](#zgc)
-        1. [部分API转为内部API](#部分api转为内部api)
+- 1. [Java11](#java11)
+    - 1.1. [安装配置](#安装配置)
+        - 1.1.1. [Linux](#linux)
+    - 1.2. [新特性](#新特性)
+        - 1.2.1. [ZGC](#zgc)
+        - 1.2.2. [部分API转为内部API](#部分api转为内部api)
 
-**目录 end**|_2021-05-17 00:15_|
+💠 2026-12-30 16:52:17
 ****************************************
 # Java11 
 > [Official: JDK 11 Documentation](https://docs.oracle.com/en/java/javase/11/) | [Official:api](https://docs.oracle.com/en/java/javase/11/docs/api/index.html)
@@ -45,6 +45,13 @@ export PATH=${JAVA_HOME}/bin:$PATH
 ## 新特性
 > [Official: migrate guide](https://docs.oracle.com/en/java/javase/11/migrate/index.html)  
 > [JDK 11 Release Notes](https://www.oracle.com/technetwork/java/javase/11-relnote-issues-5012449.html#JDK-8197831)
+
+>  -Djava.security.egd=file:/dev/./urandom  随机数熵池阻塞问题
+
+在旧版 JDK 的底层代码中，如果检测到配置值严格等于 `file:/dev/urandom`，它内部会自动将其回退替换成阻塞的 `NativePRNG`（即底层依然去读 `/dev/random`）
+加上 `/./` 后，在 Linux 文件系统中它依然指向 `/dev/urandom`，但字符串匹配避开了 JDK 的硬编码拦截，从而真正生效。
+
+**JDK 11 / 17 / 21+**：现代 JDK 已经修复了这个 Bug，且 Linux 现代内核（4.8+）也重构了随机数生成机制，通常不再会因为熵池问题发生严重阻塞；不过在极简容器环境下保留该参数依然是安全且无副作用的。
 
 ### ZGC
 > [ZGC](/Java/AdvancedLearning/JvmGC.md#ZGC)  

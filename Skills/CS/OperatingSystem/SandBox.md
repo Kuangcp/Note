@@ -11,7 +11,7 @@ categories:
     - 1.1. [Python沙箱](#python沙箱)
     - 1.2. [实际应用参考](#实际应用参考)
 
-💠 2026-02-25 09:49:56
+💠 2026-12-30 16:52:17
 ****************************************
 # 沙箱
 
@@ -31,6 +31,7 @@ categories:
 > [google/gvisor: Application Kernel for Containers](https://github.com/google/gvisor?tab=readme-ov-file)  
 > [kata-containers/kata-containers: Kata Containers is an open source project and community working to build a standard implementation of lightweight Virtual Machines (VMs) that feel and perform like containers, but provide the workload isolation and security advantages of VMs. https://katacontainers.io/](https://github.com/kata-containers/kata-containers)  
 
+> [boxlite-ai/boxlite: Give your AI agent an isolated microVM. Deploy your app on Micro Cloud with built-in Postgres and authentication.](https://github.com/boxlite-ai/boxlite)`“虚拟机级别的隔离 + 零守护进程（Zero-Daemon）的极简体验”`  
 
 | 维度 | Isolate | NsJail |
 |:---|:---|:---|
